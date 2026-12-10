@@ -83,8 +83,7 @@ export function MotivoBadge({ motivo }: { motivo: MotivoNoConfirmada | null }) {
 }
 
 export function TipoCampanaBadge({ tipo }: { tipo: TipoCampana }) {
-  const tone = ({ entrega: "info" } as const)[tipo];
-  return <Pill tone={tone}>{TIPO_CAMPANA_LABEL[tipo]}</Pill>;
+  return <Pill tone="info">{TIPO_CAMPANA_LABEL[tipo]}</Pill>;
 }
 
 export function EstadoCampanaBadge({ estado }: { estado: EstadoCampana }) {

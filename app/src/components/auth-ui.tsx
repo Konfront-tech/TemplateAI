@@ -2,60 +2,13 @@
 
 // Las pantallas de acceso. Son la puerta del sistema: no llevan menú ni
 // encabezado. A diferencia del panel —que es una herramienta de trabajo y
-// debe desaparecer— aquí sí toca la identidad del programa.
+// debe desaparecer— aquí sí toca la identidad del producto (config/marca.ts).
 
 import { useId, useState } from "react";
+import { MARCA } from "@/config/marca";
+import { LogoKonfirma, OrbeKai } from "./marca";
 import Link from "next/link";
 import { TriangleAlert, CheckCircle2, Eye, EyeOff, ArrowLeft } from "lucide-react";
-
-// Los logotipos oficiales van en `public/`. Si el archivo no está, no se
-// pinta nada: vale más un hueco limpio que un ícono de imagen rota.
-function Logo({
-  src,
-  alt,
-  className,
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-}) {
-  const [falla, setFalla] = useState(false);
-  if (falla) return null;
-  return (
-    <img src={src} alt={alt} className={className} onError={() => setFalla(true)} />
-  );
-}
-
-export function MarcaJivi({
-  oscuro = false,
-  grande = false,
-}: {
-  oscuro?: boolean;
-  grande?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <span
-        className={
-          (grande ? "text-5xl" : "text-xl") +
-          " font-semibold tracking-tight " +
-          (oscuro ? "text-white" : "text-bayer-azul-osc")
-        }
-      >
-        Jivi
-      </span>
-      <span
-        className={
-          (grande ? "text-lg" : "text-xs") +
-          " " +
-          (oscuro ? "text-white/50" : "text-muted")
-        }
-      >
-        ®
-      </span>
-    </div>
-  );
-}
 
 export function PantallaAuth({
   titulo,
@@ -74,27 +27,19 @@ export function PantallaAuth({
     <div className="flex min-h-screen bg-surface">
       {/* --- Formulario --- */}
       <div className="flex w-full flex-col lg:w-[46%]">
-        {/* En celular no hay panel de marca, así que la identidad entra por
-            una franja delgada con el degradado de Bayer. */}
+        {/* En celular no hay panel de marca: la identidad entra por una
+            franja delgada con el degradado del producto. */}
         <div
           className="h-1.5 w-full lg:hidden"
           style={{
-            background:
-              "linear-gradient(90deg, var(--color-bayer-verde) 0%, var(--color-bayer-azul) 100%)",
+            background: "linear-gradient(90deg, var(--color-marca) 0%, var(--color-marca-acento) 100%)",
           }}
         />
 
         <div className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-14 xl:px-20">
-          <div className="flex items-center justify-between">
-            <div>
-              <MarcaJivi />
-              <p className="mt-0.5 text-xs text-muted">Panel de campañas</p>
-            </div>
-            <Logo
-              src="/bayer.png"
-              alt="Bayer"
-              className="h-12 w-auto lg:hidden"
-            />
+          <div>
+            <LogoKonfirma tamano="sm" />
+            <p className="mt-1 text-xs text-muted">Panel de campañas</p>
           </div>
 
           <div className="flex flex-1 items-center py-12">
@@ -125,54 +70,34 @@ export function PantallaAuth({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <p className="text-xs text-muted">Konfront · Bayer</p>
+            <p className="text-xs text-muted">{MARCA.producto} · by {MARCA.empresa}</p>
             <p className="text-xs text-muted">Acceso restringido</p>
           </div>
         </div>
       </div>
 
       {/* --- Panel de marca: solo donde sobra el ancho --- */}
-      <div
-        className="relative hidden overflow-hidden lg:flex lg:w-[54%]"
-        style={{ backgroundColor: "var(--color-bayer-azul-osc)" }}
-      >
-        {/* Degradado de la marca: azul arriba, verde abajo. Sin formas
-            encima del texto: cada cosa tiene su franja. */}
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#081D5D] via-[#013DCE] to-[#1D72F1] lg:flex lg:w-[54%]">
         <div
           aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(177deg, #7cc624 0%, #34a06a 22%, #0d84a8 48%, #0a5f8a 72%, #10384f 100%)",
+              "radial-gradient(40rem 28rem at 100% 0%, rgba(25,199,230,0.35), transparent 60%), radial-gradient(30rem 24rem at 0% 100%, rgba(151,71,255,0.25), transparent 60%)",
           }}
         />
-        {/* Un respiro de luz arriba a la derecha para que el verde no quede
-            plano. */}
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(45rem 30rem at 95% -5%, rgba(255,255,255,0.22), transparent 60%)",
-          }}
-        />
-
         <div className="relative flex w-full flex-col justify-between py-14 xl:py-16">
           <div className="px-14 xl:px-16">
-            <Logo src="/bayer.png" alt="Bayer" className="h-20 w-auto xl:h-24" />
+            <OrbeKai className="size-36" />
           </div>
-
           <div className="px-14 xl:px-16">
-            <MarcaJivi oscuro grande />
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
-              Programa de soporte a pacientes · Confirmación de entregas
+            <LogoKonfirma oscuro tamano="lg" />
+            <p className="mt-5 max-w-sm text-base leading-relaxed text-white/75">
+              {MARCA.descripcion}. {MARCA.asistente} llama, confirma y deja el resultado aquí.
             </p>
             <div
               className="mt-8 h-1 w-24 rounded-full"
-              style={{
-                background:
-                  "linear-gradient(90deg, var(--color-bayer-verde), var(--color-bayer-azul))",
-              }}
+              style={{ background: "linear-gradient(90deg, var(--color-marca-acento), var(--color-kai))" }}
             />
           </div>
         </div>
@@ -232,7 +157,7 @@ export function CampoAuth({
             (esContrasena ? "pr-11 " : "") +
             (invalido
               ? "border-bad-500 focus:border-bad-500 focus:ring-bad-500/10"
-              : "border-border focus:border-bayer-azul focus:ring-bayer-azul/12")
+              : "border-border focus:border-marca focus:ring-marca/12")
           }
         />
         {esContrasena && (
@@ -292,7 +217,7 @@ export function BotonAuth({
     <button
       type="submit"
       disabled={disabled || cargando}
-      className="h-11 w-full rounded-lg bg-bayer-azul-osc text-sm font-medium text-white transition-colors hover:bg-bayer-azul focus:ring-4 focus:ring-bayer-azul/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+      className="h-11 w-full rounded-lg bg-marca text-sm font-medium text-white transition-colors hover:bg-brand-500 focus:ring-4 focus:ring-marca/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
     >
       {cargando ? "Un momento…" : children}
     </button>
@@ -313,8 +238,8 @@ export function EnlaceAuth({
       href={href}
       className={
         discreto
-          ? "text-xs font-medium text-muted transition-colors hover:text-bayer-azul"
-          : "font-medium text-bayer-azul hover:underline"
+          ? "text-xs font-medium text-muted transition-colors hover:text-marca"
+          : "font-medium text-marca hover:underline"
       }
     >
       {children}

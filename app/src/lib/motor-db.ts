@@ -669,7 +669,7 @@ export async function agregarNota(
     .from("notas_seguimiento")
     .insert({
       campana_contacto_id: pacienteId,
-      autor: autor.trim() || "Agente JIVI",
+      autor: autor.trim() || "Agente",
       texto: texto.trim(),
       automatica,
     })
@@ -1094,7 +1094,7 @@ export async function registrarLlamadaManual(input: {
     .insert({
       crm_id: input.crmId,
       campana_id: input.campanaId,
-      agente: input.agente.trim() || "Agente JIVI",
+      agente: input.agente.trim() || "Agente",
       telefono: input.telefono,
       resultado: input.resultado,
       motivo_no_confirmada: input.motivoNoConfirmada,

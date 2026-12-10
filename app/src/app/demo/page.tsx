@@ -214,7 +214,7 @@ function Formulario() {
           />
           <span>
             Acepto recibir una llamada de demostración de {MARCA.asistente}, el asistente de voz de {MARCA.producto} ({MARCA.empresa}), y que
-            se grabe para mostrar el resultado. Ver el <a href="#privacidad" className="font-medium text-[#013DCE] underline">aviso de privacidad</a>.
+            se grabe para mostrar el resultado, y que {MARCA.empresa} me contacte después sobre sus servicios. Ver el <a href="#privacidad" className="font-medium text-[#013DCE] underline">aviso de privacidad</a>.
           </span>
         </label>
         {SITE_KEY && <div ref={cajaCaptcha} />}
@@ -389,9 +389,9 @@ function Pie() {
         <div id="privacidad" className="mt-8 max-w-3xl border-t border-white/15 pt-6 text-xs leading-relaxed">
           <p className="font-semibold text-white">Aviso de privacidad simplificado</p>
           <p className="mt-2">
-            Konfront usa tu nombre, el de tu empresa y tu teléfono únicamente para hacerte la llamada
-            de demostración que pediste y, si así lo indicas en la llamada, para contactarte sobre
-            nuestros servicios. La llamada se graba y se transcribe para mostrar su resultado. No
+            Konfront usa tu nombre, el de tu empresa y tu teléfono para hacerte la llamada de
+            demostración que pediste y los conserva para contactarte después sobre nuestros
+            servicios. La llamada se graba y se transcribe para mostrar su resultado. No
             compartimos tus datos con terceros con fines comerciales. Para ejercer tus derechos de
             acceso, rectificación, cancelación u oposición, escríbenos por los medios de contacto de
             Konfront.

@@ -3,8 +3,15 @@
 Una página pública (`/demo`) donde una persona deja su nombre, su empresa y
 su celular, y recibe en menos de un minuto una llamada de **Kai**, el
 asistente de voz de Konfront, que la saluda por su nombre y menciona su
-empresa. Al colgar, la llamada aparece clasificada en el panel (Campañas →
-"Demo · Empresa · Nombre"), con su transcripción y grabación.
+empresa. Sirve para conseguir prospectos: escuchan la voz, ven cómo funciona y
+Konfront se queda con su nombre, empresa y teléfono para contactarlos (el
+formulario y el aviso de privacidad lo dicen).
+
+El dominio es **solo la landing**: `src/proxy.ts` manda a `/demo` cualquier
+otra pantalla (inicio de sesión, dashboard, campañas…). La API sigue
+funcionando (el formulario usa `/api/demo` y Supabase llama al motor en
+`/api/motor/tick`). Los prospectos y los resultados se ven en Supabase (ver
+*Dónde quedan los prospectos*).
 
 Vive en la rama `demo`, no en `main`: es una instancia aparte (su propio
 Supabase, su propio servicio en Railway y su propio número). Lo que sirva se
@@ -51,8 +58,8 @@ Igual que para un cliente nuevo (README → *Montar Supabase*):
 `supabase/esquema.sql`, la función `retell-webhook` y los dos secretos de
 Vault (`motor_url` con la URL de Railway del paso 3, `motor_secret`). La
 función necesita el secreto `RETELL_API_KEY` (*Edge Functions → Secrets*): con
-él verifica que los avisos vengan de Retell. Crea un
-usuario en *Authentication* para entrar al panel.
+él verifica que los avisos vengan de Retell. No hace falta crear usuarios: el
+panel no se abre en este dominio.
 
 ### 3. Railway: servicio nuevo
 
@@ -77,14 +84,25 @@ Variables:
 1. Abre `https://<dominio>/demo`, llena el formulario con tu celular.
 2. Contesta: Kai debe decir tu nombre y tu empresa. Prueba un "sí" y, en otra
    prueba con otro número, un "no" y una pregunta.
-3. En el panel (`/campanas`), la campaña "Demo · …" debe pasar a completada
-   con el resultado correcto en unos segundos después de colgar.
+3. En Supabase (*Table Editor*), en `campana_contactos` aparece la fila
+   `DEMO-<tu teléfono>` con su resultado unos segundos después de colgar, y en
+   `retell_calls` la transcripción y la grabación.
 4. Si no llama: `https://<dominio>/api/motor/tick` dice si el motor está
    activo, si encuentra el agente y si está fuera de horario.
 
-**En la reunión:** la landing en una pestaña y el panel en otra. Alguien
-llena el formulario, contesta en altavoz y, al colgar, se muestra el
-resultado, la transcripción y la grabación.
+**En la reunión:** alguien llena el formulario y contesta en altavoz. Si se
+quiere enseñar el resultado, se abre en Supabase (o se enseña el panel desde
+el equipo de quien presenta, con `npm run dev` apuntando a esta base).
+
+## Dónde quedan los prospectos
+
+En Supabase → *Table Editor*:
+
+- `contactos`: uno por persona, con `crm_id` = `DEMO-<teléfono>`, su nombre,
+  su teléfono y la empresa en `datos`.
+- `campana_contactos`: cada demo pedida (fecha en `creado_en`) con el
+  resultado de la llamada; si dijo que sí quiere que la contacten, queda
+  Confirmada, y el horario que prefirió va en el análisis de `retell_calls`.
 
 ## El guion
 
@@ -106,7 +124,7 @@ sabe algo o le preguntan precios, ofrece que alguien del equipo lo explique.
 
 Los nodos de cierre pasan a **Fin** sin esperar respuesta (*skip response*).
 
-**Cómo se ve en el panel:** "sí" → Confirmada; "no" → No confirmada · No le
+**Cómo queda clasificada:** "sí" → Confirmada; "no" → No confirmada · No le
 interesa; no es la persona → Número equivocado; pide una persona →
 Requiere atención (pasa a seguimiento); se cortó antes de contestar → se
 reintenta una vez a los 5 minutos.

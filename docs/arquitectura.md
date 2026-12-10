@@ -1585,7 +1585,7 @@ activarlo en Supabase** (Authentication → Password requirements). "Mi cuenta"
 pide además la actual y exige que la nueva sea distinta.
 
 **Se prende con variables públicas.** Sin `NEXT_PUBLIC_SUPABASE_URL` y
-`NEXT_PUBLIC_SUPABASE_ANON_KEY` no hay cómo revisar la sesión. **En desarrollo**
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` no hay cómo revisar la sesión. **En desarrollo**
 la app deja pasar (para ver las pantallas sin base). **En producción falla
 cerrado:** el panel muestra "El acceso todavía no está configurado" y la API
 responde **503** (`accesoSinConfigurar`, `lib/sesion-servidor.ts`). Antes se
@@ -1626,8 +1626,8 @@ y los datos de la entrega (variables dinámicas).
 | `RETELL_API_KEY` | Llave de Retell (scope de escritura de llamadas) | — |
 | `RETELL_AGENT_ID` | Agente de **Entrega** | — |
 | `RETELL_FROM_NUMBER` | Número que ve el paciente (E.164) | `+52XXXXXXXXXX` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | La base (la llave **nunca** va al navegador) | — |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Prenden el inicio de sesión** (se incrustan al construir) | — |
+| `SUPABASE_SECRET_KEY` (`sb_secret_…`, antes *service_role*) | La base (la llave **nunca** va al navegador) | — |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`, antes *anon*) | La URL la usan también el servidor y la base; juntas **prenden el inicio de sesión** (se incrustan al construir) | — |
 | `MOTOR_ACTIVO` | Prende el reloj del motor | `1` para encender; apagado si falta |
 | `MOTOR_SIMULADO` | Hace todo **sin llamar a nadie** (`sim_…`) | `1` solo para probar; debe estar apagado |
 | `MOTOR_MAX_SIMULTANEAS` | Tope de llamadas a la vez | `5` por omisión; **10** al lanzar, **20** después |
@@ -1680,8 +1680,9 @@ la estructura en una celda y oculta claves y direcciones.
 El código de la función está en `supabase/functions/retell-webhook/index.ts`
 y se despliega **sin verificación de JWT** (Retell no manda token; la función
 verifica la firma `x-retell-signature` con `RETELL_API_KEY`). Necesita el
-secreto `RETELL_API_KEY` en la función; `SUPABASE_URL` y
-`SUPABASE_SERVICE_ROLE_KEY` los pone Supabase solo. Hace un *upsert* por
+secreto `RETELL_API_KEY` en la función; la URL y las llaves las pone Supabase
+solo (usa la secreta nueva de `SUPABASE_SECRET_KEYS`, la `default`, y si el
+proyecto no tiene llaves nuevas, `SUPABASE_SERVICE_ROLE_KEY`). Hace un *upsert* por
 `call_id` en cada evento (`call_started`, `call_ended`, `call_analyzed`) y
 **solo escribe los campos que traen valor**, para que el aviso de "colgó" (sin
 análisis) no borre lo que ya llegó. `trg_conservar_analisis` y

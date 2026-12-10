@@ -15,6 +15,21 @@ se marca la vieja como "reemplazada por…".
 
 ---
 
+## 2026-12-10 · Llaves nuevas de Supabase (publishable y secret)
+
+**Decisión:** la app usa tres variables de Supabase:
+`NEXT_PUBLIC_SUPABASE_URL` (una sola URL para servidor y navegador),
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`, reemplaza a
+*anon*) y `SUPABASE_SECRET_KEY` (`sb_secret_…`, reemplaza a *service_role*).
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+ya no se leen. La Edge Function toma la secreta de `SUPABASE_SECRET_KEYS` (la
+pone Supabase) y solo si no hay llaves nuevas cae a la *service_role*.
+
+**Por qué:** Supabase reemplazó las llaves JWT (*legacy*) por las nuevas, que
+se rotan y revocan una por una sin tumbar la app; los proyectos nuevos ya
+nacen con ellas. Dos variables con la misma URL eran una forma más de
+equivocarse al configurar.
+
 ## 2026-12-10 · El repo, en GitHub con el historial reiniciado
 
 **Decisión:** el repo vive en `github.com/Konfront-tech/TemplateAI`,

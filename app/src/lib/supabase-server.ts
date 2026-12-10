@@ -29,8 +29,8 @@ const fetchConTiempo: typeof fetch = (entrada, init) => {
 };
 
 export function supabaseServer(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return null;
   if (!cliente) {
     cliente = createClient(url, key, {
@@ -42,4 +42,4 @@ export function supabaseServer(): SupabaseClient | null {
 }
 
 export const supabaseConfigurado = () =>
-  !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+  !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SECRET_KEY;

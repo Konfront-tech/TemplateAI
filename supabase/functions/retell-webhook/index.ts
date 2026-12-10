@@ -1,10 +1,23 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RETELL_API_KEY = Deno.env.get("RETELL_API_KEY")!;
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+// Supabase pone solo sus llaves en la función. Las nuevas (sb_secret_…) llegan
+// en SUPABASE_SECRET_KEYS, un JSON {nombre: llave}; se usa la "default" (o la
+// primera). Si el proyecto aún no tiene llaves nuevas, la legacy service_role.
+function llaveSecreta(): string {
+  try {
+    const llaves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const llave = llaves.default ?? Object.values(llaves)[0];
+    if (typeof llave === "string" && llave) return llave;
+  } catch {
+    // sin llaves nuevas
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+
+const supabase = createClient(SUPABASE_URL, llaveSecreta());
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 

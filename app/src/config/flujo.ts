@@ -19,6 +19,13 @@ export const FLUJOS = {
     descripcion: "Confirma la entrega: fecha y horario.",
     variableAgente: "RETELL_AGENT_ID",
   },
+  // La demo de la landing (/demo): Kai llama a quien llenó el formulario.
+  demo: {
+    etiqueta: "Demo",
+    titulo: "Demo",
+    descripcion: "Llamada de demostración pedida desde la landing.",
+    variableAgente: "RETELL_AGENT_ID_DEMO",
+  },
 } as const;
 
 // --- 2. Cómo se muestra cada resultado ----------------------------------
@@ -47,6 +54,8 @@ export const MOTIVOS = {
   horario: { etiqueta: "Horario", color: "bg-indigo-500" },
   documentacion: { etiqueta: "Documentación", color: "bg-sky-500" },
   no_quiso_confirmar: { etiqueta: "Sin motivo declarado", color: "bg-rose-400" },
+  // De la demo
+  no_le_interesa: { etiqueta: "No le interesa", color: "bg-slate-500" },
   // Del núcleo
   colgo: { etiqueta: "Se cortó la llamada", color: "bg-amber-400" },
   numero_equivocado: { etiqueta: "Número equivocado", color: "bg-fuchsia-500" },
@@ -61,7 +70,9 @@ export const MOTIVOS = {
 // entre los teléfonos válidos del contacto. Por omisión: dentro de una ronda
 // de tres se cambia de teléfono a los 10 minutos; entre rondas, una hora.
 
-export const ESPERAS_ENTRE_INTENTOS_MIN = [10, 10, 60, 10, 10, 60, 10, 10];
+// Rama demo: la instancia solo hace demos, así que un solo reintento a los
+// 5 minutos (dos intentos en total). En la plantilla: [10, 10, 60, 10, 10, 60, 10, 10].
+export const ESPERAS_ENTRE_INTENTOS_MIN = [5];
 
 // --- 5. Qué pasa a seguimiento humano ------------------------------------
 //

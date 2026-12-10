@@ -14,6 +14,8 @@ import {
 import { cn } from "@/lib/cn";
 import { cerrarSesion, nombreDe, useUsuario } from "@/lib/auth";
 import { useDatosJivi, useJivi } from "@/lib/store";
+import { MARCA } from "@/config/marca";
+import { LogoKonfirma } from "./marca";
 
 // Los correos de invitación y de recuperación regresan a la aplicación con
 // un token en la dirección, y caen en la página de inicio. Quien llega así
@@ -40,7 +42,8 @@ const NAV: {
 ];
 
 // Las pantallas de acceso se dibujan solas, sin menú.
-const RUTAS_PUBLICAS = ["/login", "/recuperar", "/nueva-contrasena"];
+// /demo es la landing de la demo (rama demo): pública, sin sesión.
+const RUTAS_PUBLICAS = ["/login", "/recuperar", "/nueva-contrasena", "/demo"];
 
 // Trae los datos (campañas y base de pacientes) en cuanto hay sesión, sin
 // importar en qué pantalla se abra la app. Antes solo los pedían las
@@ -158,20 +161,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CargarDatos />
       <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-surface md:flex">
         <div className="px-5 py-5">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-xl font-semibold tracking-tight text-brand-700">
-              Jivi
-            </span>
-            <span className="text-xs text-muted">®</span>
-          </div>
-          <p className="text-xs text-muted">Panel de campañas</p>
-          <div
-            className="mt-2.5 h-1 w-14 rounded-full"
-            style={{
-              background:
-                "linear-gradient(90deg, var(--color-bayer-verde), var(--color-bayer-azul))",
-            }}
-          />
+          <LogoKonfirma tamano="sm" />
+          <p className="mt-1.5 text-xs text-muted">Panel de campañas</p>
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 px-3 py-2">
@@ -228,8 +219,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <div className="leading-tight">
-              <p className="text-xs text-muted">Konfront · Bayer</p>
-              <p className="text-xs text-muted">Proyecto JIVI</p>
+              <p className="text-xs text-muted">{MARCA.producto}</p>
+              <p className="text-xs text-muted">by {MARCA.empresa}</p>
             </div>
           )}
         </div>
@@ -237,12 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-surface/80 px-5 backdrop-blur md:hidden">
-          <span className="flex items-baseline gap-1">
-            <span className="text-base font-semibold tracking-tight text-brand-700">
-              Jivi
-            </span>
-            <span className="text-[10px] text-muted">®</span>
-          </span>
+          <LogoKonfirma tamano="sm" />
           {usuario && (
             <button
               onClick={async () => {

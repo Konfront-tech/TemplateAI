@@ -13,9 +13,11 @@
 import type { TipoCampana } from "../types";
 import type { Flujo } from "./tipos";
 import { flujoEntrega } from "./entrega";
+import { clasificarPorAnalisis } from "./por-analisis";
 
 const FLUJOS: Record<TipoCampana, Flujo> = {
   entrega: flujoEntrega,
+  demo: { clasificar: clasificarPorAnalisis },
 };
 
 // Un tipo desconocido se clasifica como el primero registrado.

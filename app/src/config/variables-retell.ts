@@ -57,4 +57,13 @@ export const VARIABLES_POR_FLUJO: Record<keyof typeof FLUJOS, VariableAgente[]> 
       obligatoria: true,
     },
   ],
+  demo: [
+    {
+      variable: "empresa",
+      etiqueta: "la empresa",
+      columnas: ["empresa"],
+      formato: "texto",
+      obligatoria: true,
+    },
+  ],
 };

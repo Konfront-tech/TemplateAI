@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { MARCA } from "@/config/marca";
 import { AppShell } from "@/components/app-shell";
 
 const geistSans = Geist({
@@ -14,9 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JIVI · Panel de campañas",
-  description:
-    "Carga de pacientes, gestión de llamadas de confirmación de entrega y reportería — Proyecto JIVI (Konfront · Bayer).",
+  title: `${MARCA.producto} · Panel de campañas`,
+  description: `${MARCA.descripcion}. Campañas de llamadas, seguimiento y reportes — ${MARCA.producto} by ${MARCA.empresa}.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

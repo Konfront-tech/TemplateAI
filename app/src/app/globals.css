@@ -7,14 +7,12 @@
   --color-muted: #667085;
   --color-fg: #101828;
 
-  /* La marca de la aplicación es la de Bayer. Antes era un índigo que no
-     tenía nada que ver con el programa y competía con el azul de la marca
-     en las pantallas de acceso. */
-  --color-brand-50: #eaf4fb;
-  --color-brand-100: #cbe6f7;
-  --color-brand-500: #0091df; /* azul Bayer */
-  --color-brand-600: #0072b8; /* botones: contraste suficiente en blanco */
-  --color-brand-700: #10384f; /* azul profundo de Bayer */
+  /* La marca del producto (Konfirma): los azules de Konfront. */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #d6e4ff;
+  --color-brand-500: #1d72f1;
+  --color-brand-600: #013dce; /* botones: contraste suficiente en blanco */
+  --color-brand-700: #081d5d;
 
   --color-ok-50: #ecfdf3;
   --color-ok-500: #12b76a;
@@ -28,11 +26,12 @@
   --color-bad-500: #f04438;
   --color-bad-700: #b42318;
 
-  /* Paleta de Bayer, solo para las pantallas de acceso: el resto de la
-     aplicación usa el azul del producto. */
-  --color-bayer-verde: #89d329;
-  --color-bayer-azul: #0091df;
-  --color-bayer-azul-osc: #10384f;
+  /* Konfirma en las pantallas de acceso y la landing: azul, su acento cian
+     y el violeta de Kai. */
+  --color-marca: #013dce;
+  --color-marca-acento: #19c7e6;
+  --color-marca-osc: #081d5d;
+  --color-kai: #9747ff;
 
   --color-info-50: #eff8ff;
   --color-info-500: #2e90fa;
@@ -80,4 +79,17 @@ body {
   body {
     background: #fff;
   }
+}
+
+/* Las ondas de voz de Kai (components/marca.tsx). */
+@keyframes kai-onda {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1); }
+}
+.kai-onda {
+  animation: kai-onda 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kai-onda { animation: none; }
 }

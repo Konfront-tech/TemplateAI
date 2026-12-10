@@ -18,7 +18,7 @@ export const useSesion = create<SesionState>()(
       setRepresentante: (nombre) => set({ representante: nombre }),
     }),
     {
-      name: "jivi-sesion",
+      name: "konfirma-sesion",
       storage: createJSONStorage(() => localStorage),
     },
   ),

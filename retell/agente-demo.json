@@ -1,0 +1,396 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 0,
+  "agent_name": "Kai · Demo Konfront",
+  "version_description": "Demo de la landing",
+  "response_engine": {
+    "type": "conversation-flow",
+    "conversation_flow_id": "",
+    "version": 0
+  },
+  "webhook_url": "https://<proyecto>.supabase.co/functions/v1/retell-webhook",
+  "language": "es-419",
+  "data_storage_setting": "everything",
+  "opt_in_signed_url": false,
+  "end_call_after_silence_ms": 20000,
+  "version": 0,
+  "base_version": 0,
+  "assigned_tags": [],
+  "is_published": false,
+  "version_title": "",
+  "post_call_analysis_model": "gpt-4.1",
+  "pii_config": {
+    "categories": [],
+    "mode": "post_call"
+  },
+  "handbook_config": {
+    "customer_support": {},
+    "ai_disclosure": {}
+  },
+  "post_call_analysis_data": [
+    {
+      "description": "Write a 1-3 sentence summary of the call based on the call transcript. Should capture the important information and actions taken during the call.",
+      "name": "call_summary",
+      "type": "system-presets"
+    },
+    {
+      "description": "Evaluate whether the agent had a successful call with the user. For a successful call, the agent should have a complete conversation with user, finished the task, and have not ran into technical issues, or caused user frustration. Besides, the agent was not blocked by a call screen or encountered voicemail.",
+      "name": "call_successful",
+      "type": "system-presets"
+    },
+    {
+      "description": "Evaluate user's sentiment, mood and satisfaction level.",
+      "name": "user_sentiment",
+      "type": "system-presets"
+    },
+    {
+      "type": "enum",
+      "name": "resultado",
+      "choices": [
+        "confirmada",
+        "no_confirmada",
+        "requiere_humano"
+      ],
+      "description": "confirmada: la persona aceptó que alguien de Konfront le contacte. no_confirmada: dijo que no le interesa, que ahora no, que está ocupada, no es la persona, o la llamada se cortó antes de que contestara si le interesa. requiere_humano: pidió hablar con una persona en ese momento o se molestó por hablar con un asistente."
+    },
+    {
+      "type": "enum",
+      "name": "motivo",
+      "choices": [
+        "no_le_interesa",
+        "numero_equivocado",
+        "colgo",
+        "otro"
+      ],
+      "description": "Solo si resultado es no_confirmada. no_le_interesa: dijo que no le interesa, ahora no o está ocupada. numero_equivocado: no es la persona o no la conoce. colgo: la llamada se cortó antes de que contestara si le interesa. otro: cualquier otro caso."
+    },
+    {
+      "type": "boolean",
+      "name": "reintentar",
+      "description": "true solo si la llamada se cortó antes de que la persona contestara si le interesa. false en cualquier otro caso."
+    },
+    {
+      "type": "boolean",
+      "name": "numero_equivocado",
+      "description": "true si quien contestó dijo que no es la persona, que no la conoce o que es número equivocado. false si no."
+    },
+    {
+      "type": "string",
+      "name": "numero_equivocado_frase",
+      "description": "Si numero_equivocado es true: la frase exacta que dijo. Vacío si no."
+    },
+    {
+      "type": "boolean",
+      "name": "requiere_humano",
+      "description": "true si la persona pidió hablar con un humano o asesor en ese momento, o se molestó por hablar con un asistente automático. false si no."
+    },
+    {
+      "type": "string",
+      "name": "requiere_humano_motivo",
+      "description": "Si requiere_humano es true: qué pidió o por qué, en una frase. Vacío si no."
+    },
+    {
+      "type": "string",
+      "name": "horario_preferido",
+      "description": "Si aceptó que le contacten: el día y horario que dijo, tal como lo dijo. Vacío si no."
+    }
+  ],
+  "voice_id": "retell-Alejandro",
+  "fallback_voice_ids": [],
+  "voice_temperature": 1,
+  "voice_speed": 0.94,
+  "enable_colloquial_model": false,
+  "volume": 1,
+  "enable_expressive_mode": false,
+  "max_call_duration_ms": 240000,
+  "interruption_sensitivity": 0.6,
+  "responsiveness": 0.9,
+  "voicemail_option": {
+    "action": {
+      "type": "hangup"
+    }
+  },
+  "allow_user_dtmf": true,
+  "allow_dtmf_interruption": false,
+  "user_dtmf_options": {},
+  "conversationFlow": {
+    "conversation_flow_id": "",
+    "version": 0,
+    "model_config": {
+      "type": "cascading",
+      "primary": {
+        "model": "gpt-4.1",
+        "tier": "standard"
+      }
+    },
+    "last_modification_timestamp": 0,
+    "global_prompt": "Eres Kai, el asistente de voz de Konfront, una empresa mexicana de tecnología. Estás haciendo una llamada de demostración a una persona que acaba de dejar sus datos en la página de Konfront para probar la solución.\n\nDatos de la llamada:\n- Nombre de la persona: {{nombre_hablado}}\n- Empresa: {{empresa}}\n\nCómo hablas:\n- Español de México, cálido, seguro y breve. Hablas de \"usted\".\n- Frases cortas: es una llamada, no un texto. Nunca más de dos frases seguidas antes de dejar hablar a la persona.\n- No inventes datos, precios, clientes ni fechas. Si no sabes algo, dices que alguien del equipo de Konfront se lo explica.\n- Si te interrumpen, te detienes y escuchas.\n\nLo que sabes de la solución (solo esto):\n- Es un asistente de voz que hace llamadas por la empresa: confirma citas, entregas o pagos, da seguimiento a clientes y puede pasar el caso a una persona cuando hace falta.\n- Puede hacer cientos de llamadas al mismo tiempo, reintenta solo si no le contestan (a otra hora y en otro teléfono) y deja el resultado de cada llamada en un panel con métricas y reportes descargables.\n- Se configura para cada empresa: su guion, sus datos y su forma de hablar.\n- Las llamadas se graban y se transcriben para que el equipo vea qué pasó en cada una.\n- Konfront lo implementa y lo adapta a la operación de cada cliente.",
+    "nodes": [
+      {
+        "id": "saludo",
+        "name": "Saludo",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 200,
+          "y": 300
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "Hola, ¿qué tal? ¿Hablo con {{nombre_hablado}}?"
+        },
+        "edges": [
+          {
+            "id": "saludo-e0",
+            "destination_node_id": "presentacion",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Sí, es la persona (o dice que sí, él o ella habla)"
+            }
+          },
+          {
+            "id": "saludo-e1",
+            "destination_node_id": "equivocado",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "No es la persona, no la conoce o es número equivocado"
+            }
+          }
+        ]
+      },
+      {
+        "id": "presentacion",
+        "name": "Presentación",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 700,
+          "y": 300
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "¡Qué gusto saludarle! Soy Kai, el asistente de voz de Konfront. Le llamo porque acaba de pedir una demostración para {{empresa}} desde nuestra página, y esta misma llamada es la demostración: así puedo confirmar citas, entregas o pagos con cada uno de sus clientes, y en cuanto colgamos, el resultado aparece en el panel de su equipo. ¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?"
+        },
+        "edges": [
+          {
+            "id": "presentacion-e0",
+            "destination_node_id": "horario",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Sí le interesa: acepta que alguien de Konfront le contacte"
+            }
+          },
+          {
+            "id": "presentacion-e1",
+            "destination_node_id": "cierre_no",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "No le interesa, ahora no, está ocupado o pide terminar la llamada"
+            }
+          },
+          {
+            "id": "presentacion-e2",
+            "destination_node_id": "dudas",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Hace una pregunta o pide más información antes de decidir"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dudas",
+        "name": "Dudas",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 1200,
+          "y": 650
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Responde la pregunta en una o dos frases cortas, solo con lo que dicen las instrucciones generales sobre la solución. Si no lo sabes o es sobre precios, di que alguien del equipo de Konfront se lo explica con todo detalle. Después pregunta: \"¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?\""
+        },
+        "edges": [
+          {
+            "id": "dudas-e0",
+            "destination_node_id": "horario",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Sí le interesa: acepta que alguien de Konfront le contacte"
+            }
+          },
+          {
+            "id": "dudas-e1",
+            "destination_node_id": "cierre_no",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "No le interesa, ahora no, está ocupado o pide terminar la llamada"
+            }
+          }
+        ]
+      },
+      {
+        "id": "horario",
+        "name": "Horario",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 1200,
+          "y": 100
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "¡Excelente! ¿Qué día y en qué horario le queda mejor que le contactemos?"
+        },
+        "edges": [
+          {
+            "id": "horario-e0",
+            "destination_node_id": "cierre_si",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Dijo un día, un horario o que cuando sea"
+            }
+          },
+          {
+            "id": "horario-e1",
+            "destination_node_id": "cierre_no",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "No le interesa, ahora no, está ocupado o pide terminar la llamada"
+            }
+          }
+        ]
+      },
+      {
+        "id": "cierre_si",
+        "name": "Cierre: le contactamos",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 1700,
+          "y": 100
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Repite en una frase corta el día y horario que dijo (por ejemplo: \"Perfecto, el jueves por la mañana.\"). Luego di exactamente: \"Le paso el dato a nuestro equipo. Gracias por probar a Kai, {{nombre_hablado}}. ¡Que tenga excelente día!\" No hagas más preguntas."
+        },
+        "edges": [],
+        "skip_response_edge": {
+          "id": "cierre_si-skip",
+          "destination_node_id": "end-call",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Skip response"
+          }
+        }
+      },
+      {
+        "id": "cierre_no",
+        "name": "Cierre: sin interés",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 1700,
+          "y": 450
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "Sin problema, {{nombre_hablado}}, gracias por probar a Kai. Si más adelante quiere platicarlo, nos encuentra en la página de Konfront. ¡Que tenga excelente día!"
+        },
+        "edges": [],
+        "skip_response_edge": {
+          "id": "cierre_no-skip",
+          "destination_node_id": "end-call",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Skip response"
+          }
+        }
+      },
+      {
+        "id": "equivocado",
+        "name": "Número equivocado",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 700,
+          "y": 750
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "Disculpe la molestia, parece que marqué al número equivocado. ¡Que tenga buen día!"
+        },
+        "edges": [],
+        "skip_response_edge": {
+          "id": "equivocado-skip",
+          "destination_node_id": "end-call",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Skip response"
+          }
+        }
+      },
+      {
+        "id": "humano",
+        "name": "Pide una persona",
+        "type": "conversation",
+        "skippable": false,
+        "display_position": {
+          "x": 1700,
+          "y": 800
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "Claro que sí. Le pido a alguien de nuestro equipo que le llame en cuanto esté disponible. Gracias por su tiempo, ¡que tenga excelente día!"
+        },
+        "edges": [],
+        "global_node_setting": {
+          "condition": "En cualquier momento de la llamada, la persona pide hablar con un humano, con un asesor o con alguien de Konfront en ese momento, o se molesta por estar hablando con un asistente automático.",
+          "positive_finetune_examples": [],
+          "negative_finetune_examples": []
+        },
+        "skip_response_edge": {
+          "id": "humano-skip",
+          "destination_node_id": "end-call",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Skip response"
+          }
+        }
+      },
+      {
+        "id": "end-call",
+        "name": "Fin",
+        "type": "end",
+        "skippable": false,
+        "speak_during_execution": false,
+        "display_position": {
+          "x": 2200,
+          "y": 450
+        }
+      }
+    ],
+    "components": [],
+    "start_node_id": "saludo",
+    "start_speaker": "agent",
+    "model_choice": {
+      "type": "cascading",
+      "model": "gpt-4.1",
+      "high_priority": false,
+      "ultrafast": false
+    },
+    "knowledge_base_ids": [],
+    "kb_config": {
+      "filter_score": 0.6,
+      "top_k": 3
+    },
+    "begin_tag_display_position": {
+      "x": 122,
+      "y": 333
+    },
+    "is_published": false,
+    "is_transfer_cf": false
+  }
+}

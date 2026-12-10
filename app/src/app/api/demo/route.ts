@@ -1,0 +1,129 @@
+// La demo de la landing (/demo): quien llena el formulario recibe una llamada
+// de Kai que dice su nombre y el de su empresa.
+//
+// Es la ÚNICA ruta pública que hace llamadas, así que se protege:
+//   · solo si DEMO_ACTIVA=1 (interruptor para apagarla sin desplegar);
+//   · captcha de Cloudflare Turnstile si TURNSTILE_SECRET_KEY está puesto;
+//   · solo celulares/fijos de México (10 dígitos);
+//   · una llamada por teléfono cada 24 horas;
+//   · DEMO_MAX_POR_IP por hora desde la misma IP (3 por omisión);
+//   · DEMO_MAX_DIARIAS en total al día (30 por omisión).
+//
+// Cada solicitud se da de alta como contacto (ID "DEMO-<teléfono>") y entra a
+// una campaña "Demo" de una sola persona: la llama el motor como a cualquier
+// otra, y el resultado se ve en el panel.
+
+import {
+  crearCampana,
+  crearPacientesMaestro,
+  editarPacienteMaestro,
+  listarPacientesMaestro,
+} from "@/lib/motor-db";
+import { supabaseConfigurado, supabaseServer } from "@/lib/supabase-server";
+import { telefonoValido, tieneCaracteresRaros } from "@/lib/datos-validos";
+import { agenteDe } from "@/lib/retell-server";
+import { tick } from "@/lib/motor";
+
+export const dynamic = "force-dynamic";
+
+const numero = (v: string | undefined, porOmision: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : porOmision;
+};
+
+// Por IP, en memoria: basta con una sola instancia del servidor.
+const porIp = new Map<string, number[]>();
+
+const error = (mensaje: string, status = 400) => Response.json({ error: mensaje }, { status });
+
+async function captchaValido(token: string, ip: string): Promise<boolean> {
+  const secreto = process.env.TURNSTILE_SECRET_KEY;
+  if (!secreto) return true;
+  if (!token) return false;
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret: secreto, response: token, remoteip: ip }),
+  });
+  const d = (await r.json().catch(() => ({}))) as { success?: boolean };
+  return d.success === true;
+}
+
+export async function POST(req: Request) {
+  if (process.env.DEMO_ACTIVA !== "1") return error("La demo no está disponible por ahora.", 503);
+  if (!supabaseConfigurado()) return error("Supabase no está configurado en el servidor.", 501);
+  if (!agenteDe("demo")) return error("Falta configurar el agente de la demo.", 501);
+
+  let body: { nombre?: string; empresa?: string; telefono?: string; acepta?: boolean; captcha?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return error("Solicitud inválida.");
+  }
+  const nombre = String(body.nombre ?? "").trim().replace(/\s+/g, " ");
+  const empresa = String(body.empresa ?? "").trim().replace(/\s+/g, " ");
+  const telefono = String(body.telefono ?? "").replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "");
+
+  if (!nombre || nombre.length > 60 || tieneCaracteresRaros(nombre)) return error("Escribe tu nombre.");
+  if (!empresa || empresa.length > 80 || tieneCaracteresRaros(empresa)) return error("Escribe el nombre de tu empresa.");
+  if (!telefonoValido(telefono)) return error("El teléfono debe tener 10 dígitos.");
+  if (body.acepta !== true) return error("Necesitamos tu autorización para llamarte.");
+
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "desconocida";
+  if (!(await captchaValido(String(body.captcha ?? ""), ip))) return error("No pudimos verificar que no eres un robot.");
+
+  const ahora = Date.now();
+  const recientes = (porIp.get(ip) ?? []).filter((t) => ahora - t < 3_600_000);
+  if (recientes.length >= numero(process.env.DEMO_MAX_POR_IP, 3)) {
+    return error("Ya pediste varias demos. Intenta más tarde.", 429);
+  }
+
+  const sb = supabaseServer()!;
+  const crmId = `DEMO-${telefono}`;
+  const hace24h = new Date(ahora - 86_400_000).toISOString();
+
+  // Una por teléfono cada 24 horas.
+  const { count: delTelefono } = await sb
+    .from("campana_contactos")
+    .select("id", { count: "exact", head: true })
+    .eq("crm_id", crmId)
+    .gte("creado_en", hace24h);
+  if ((delTelefono ?? 0) > 0) return error("A este número ya le llamamos hoy. Intenta mañana.", 429);
+
+  // Tope diario total.
+  const { count: hoy } = await sb
+    .from("campanas")
+    .select("id", { count: "exact", head: true })
+    .eq("tipo", "demo")
+    .gte("creada_en", hace24h);
+  if ((hoy ?? 0) >= numero(process.env.DEMO_MAX_DIARIAS, 30)) {
+    return error("Por hoy ya no hay demos disponibles. Intenta mañana.", 429);
+  }
+
+  try {
+    const base = await listarPacientesMaestro();
+    if (base[crmId]) {
+      await editarPacienteMaestro(crmId, { nombre, telefonoPrincipal: telefono, datos: { empresa } });
+    } else {
+      await crearPacientesMaestro([{ crmId, nombre, telefonoPrincipal: telefono, datos: { empresa } }]);
+    }
+    await crearCampana({
+      nombre: `Demo · ${empresa} · ${nombre}`,
+      tipo: "demo",
+      descripcion: "Pedida desde la landing.",
+      creadaPor: "Landing de demo",
+      archivoOrigen: "landing",
+      columnas: ["Empresa"],
+      lanzar: true,
+      pacientes: [
+        { crmId, nombre, telefonoPrincipal: telefono, telefono2: "", telefono3: "", variables: { Empresa: empresa } },
+      ],
+    });
+    porIp.set(ip, [...recientes, ahora]);
+    // Que el motor marque ya, sin esperar al siguiente pulso.
+    void tick().catch((e) => console.error("[demo] al lanzar:", e));
+    return Response.json({ ok: true });
+  } catch (e) {
+    console.error("[demo]", e instanceof Error ? e.message : e);
+    return error("No pudimos programar la llamada. Intenta de nuevo.", 500);
+  }
+}

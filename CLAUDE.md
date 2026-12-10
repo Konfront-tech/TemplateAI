@@ -57,10 +57,14 @@ aplicado con `git apply -3`), cuidando lo que la plantilla ya cambió.
 
 ## Estado del repo
 
-- Solo local, sin remoto todavía (pendiente: cuenta de GitHub y privacidad,
-  ver `decisiones.md`).
-- **Antes de subirlo a cualquier remoto, limpiar el historial de git.** Los
-  archivos ya no tienen datos de Bayer, pero los commits viejos sí (proyecto de
-  Supabase, dominio, números de teléfono, IDs de Retell). Opciones: reescribir
-  el historial o subir un solo commit inicial.
-- Rama `main`.
+- Remoto: `github.com/Konfront-tech/TemplateAI` (**privado**). Ramas `main`
+  (la plantilla) y `demo` (la landing de demostración, `docs/demo.md`).
+- El historial se reinició al subirlo (10 de diciembre de 2026): cada rama
+  arrancó con un solo commit. El historial anterior traía datos de Bayer
+  (proyecto de Supabase, dominio, teléfonos, IDs de Retell) y **no se sube**;
+  quedó respaldado fuera del repo, solo en la máquina de quien lo subió.
+- **No subir etiquetas ni ramas con el historial viejo** (`git push --tags`,
+  `--all` o `--mirror` desde una copia que lo tenga).
+- `main` todavía tiene restos de Bayer en archivos (logo e ícono, el guion de
+  `retell/agente-base-v51.json`, los correos y menciones en la
+  documentación); se quitan en la etapa 4.

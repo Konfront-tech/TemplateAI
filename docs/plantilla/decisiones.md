@@ -11,10 +11,24 @@ se marca la vieja como "reemplazada por…".
 | Tema | Opciones | Recomendación | Notas |
 | --- | --- | --- | --- |
 | Modelo de clientes | (a) Una instancia por cliente: copiar plantilla, configurar, desplegar. (b) Un solo sistema multi-cliente con `empresa_id` y RLS en cada tabla. | (a) para arrancar | (a) encaja con cómo está hecho hoy; (b) escala mejor pero es una reconstrucción importante. |
-| Repo remoto | Cuenta u organización de GitHub; privado o público | Privado | Contiene lógica de Bayer y el ID del proyecto de Supabase hasta que se limpie. |
 | Nombre del producto y del asistente | De trabajo: Konfirma (producto) y Kai (asistente) | — | konfirma.mx y .com.mx se registraron en 2026; revisar en el IMPI antes de invertir en la marca. Libres: konfirma.io, konfrontkonfirma.com/.mx, konfirmavoz.com. |
 
 ---
+
+## 2026-12-10 · El repo, en GitHub con el historial reiniciado
+
+**Decisión:** el repo vive en `github.com/Konfront-tech/TemplateAI`,
+privado, con las ramas `main` y `demo`. Cada rama se subió como un solo
+commit (reemplazando el README inicial del repo); el historial anterior no se
+sube y queda respaldado fuera del repo. Los archivos se subieron como
+estaban, con los restos de Bayer que quedan en `main` (se quitan en la
+etapa 4).
+
+**Por qué:** los commits viejos traían el proyecto de Supabase, el dominio,
+teléfonos e IDs de Retell de JIVI; ningún archivo actual los tiene. Subir un
+solo commit es más simple y seguro que reescribir el historial. Se subió
+ya, sin esperar la limpieza de la etapa 4, porque el repo es privado y hace
+falta para desplegar la demo.
 
 ## 2026-12-10 · Qué se guarda de cada llamada, en `config/almacenamiento.ts`
 

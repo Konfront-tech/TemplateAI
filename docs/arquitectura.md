@@ -1585,9 +1585,13 @@ activarlo en Supabase** (Authentication → Password requirements). "Mi cuenta"
 pide además la actual y exige que la nueva sea distinta.
 
 **Se prende con variables públicas.** Sin `NEXT_PUBLIC_SUPABASE_URL` y
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`, **la autenticación está apagada en toda la
-app** (pantallas y API). Se **incrustan al construir**: si se agregan después
-del primer *build*, hay que volver a desplegar.
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` no hay cómo revisar la sesión. **En desarrollo**
+la app deja pasar (para ver las pantallas sin base). **En producción falla
+cerrado:** el panel muestra "El acceso todavía no está configurado" y la API
+responde **503** (`accesoSinConfigurar`, `lib/sesion-servidor.ts`). Antes se
+abría todo, y como estas variables se **incrustan al construir**, un
+despliegue sin ellas dejaba la API abierta aunque la base ya tuviera datos. Si
+se agregan después del primer *build*, hay que volver a desplegar.
 
 **La API exige sesión desde el 13 de octubre de 2026.** El navegador pide todo
 con `fetchApi()` (`lib/api.ts`), que agrega `Authorization: Bearer <JWT>`; cada

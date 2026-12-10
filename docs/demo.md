@@ -64,7 +64,7 @@ Variables:
 | `RETELL_API_KEY` | la de la cuenta de Retell de Konfront |
 | `RETELL_AGENT_ID_DEMO` | el del paso 1 |
 | `RETELL_FROM_NUMBER` | el del paso 1 |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | del paso 2 |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`), `SUPABASE_SECRET_KEY` (`sb_secret_…`) | del paso 2 (Settings → API Keys) |
 | `MOTOR_ACTIVO` | `1` |
 | `MOTOR_SECRET` | el mismo que en Vault |
 | `MOTOR_HORARIO` | `08:00-21:00/1,2,3,4,5,6,0` (o vacío: sin restricción) |

@@ -1,5 +1,5 @@
 // Cliente de Supabase — SOLO servidor (route handlers). Usa la service_role
-// key, así que bypassa RLS. Nunca importar desde componentes de cliente.
+// (SUPABASE_SECRET_KEY), así que bypassa RLS. Nunca importar desde componentes de cliente.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 

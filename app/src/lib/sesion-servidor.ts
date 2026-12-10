@@ -26,12 +26,28 @@ function noAutorizado(): Response {
   );
 }
 
+// En producción, el acceso tiene que estar configurado (lib/auth.ts).
+export const accesoSinConfigurar = () => process.env.NODE_ENV === "production";
+
+function sinConfigurar(): Response {
+  return Response.json(
+    {
+      error:
+        "El acceso no está configurado: faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en el servidor (y volver a desplegar).",
+    },
+    { status: 503 },
+  );
+}
+
 export async function sinSesion(req: Request): Promise<Response | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  // Sin las variables de Supabase la autenticación está apagada en toda la
-  // app (así funciona también en las pantallas). En producción sí están.
-  if (!url || !key) return null;
+  // Sin las variables de Supabase no hay cómo revisar la sesión. En
+  // desarrollo se deja pasar (para ver las pantallas sin base); en
+  // producción se NIEGA: antes se abría todo, y como NEXT_PUBLIC_* se fija al
+  // construir, un despliegue sin ellas dejaba la API abierta aunque la base
+  // ya tuviera datos.
+  if (!url || !key) return accesoSinConfigurar() ? sinConfigurar() : null;
 
   const token = (req.headers.get("authorization") ?? "")
     .replace(/^Bearer\s+/i, "")

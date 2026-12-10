@@ -143,6 +143,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // En producción sin las variables de acceso no se muestra el panel: se
+  // abriría a cualquiera (lib/sesion-servidor.ts niega también la API).
+  if (!activa && process.env.NODE_ENV === "production") {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="max-w-md text-center">
+          <p className="text-base font-semibold text-fg">El acceso todavía no está configurado</p>
+          <p className="mt-2 text-sm text-muted">
+            Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en el servidor. Se
+            agregan y se vuelve a desplegar (se fijan al construir).
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // Mientras se resuelve la sesión no se pinta nada: evita el parpadeo de
   // ver el panel un instante antes de que te saque.
   if (activa && (cargando || !usuario)) {

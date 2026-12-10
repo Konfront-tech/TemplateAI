@@ -134,6 +134,15 @@ Cuando se aprenda algo nuevo, se agrega aquí.
   navegador se llama con `fetchApi()`, no con `fetch` directo (daría 401).
 - **Variables `NEXT_PUBLIC_*` se leen al compilar.** Si faltan en el build, la
   autenticación queda apagada aunque estén en el servidor.
+- **La seguridad falla cerrada.** El primer despliegue de la demo (sin
+  variables de Supabase todavía) abrió el panel completo sin pedir sesión, en
+  un dominio público. Sin base no había datos, pero con la llave service_role
+  puesta y las públicas olvidadas, la API habría entregado todo. Desde
+  entonces, en producción, sin configuración de acceso la app se niega (503),
+  no se abre. Cualquier "si falta X, se apaga la revisión" debe negar en
+  producción.
+- **Railway despliega la rama por omisión (`main`).** Para la demo hay que
+  elegir la rama `demo` en *Settings → Source*; si no, sale la plantilla.
 - **En local no hay `MOTOR_SECRET`:** un POST al pulso del motor corre contra
   la base real.
 - **Desplegar antes de probar.** Quien prueba en producción no distingue local

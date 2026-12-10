@@ -254,7 +254,7 @@ export function AvisoSinConectar() {
     <p className="mb-6 rounded-lg border border-warn-500/20 bg-warn-50 px-3 py-2.5 text-xs leading-relaxed text-warn-700">
       El acceso todavía no está conectado, así que esta pantalla es solo
       visual. Se activa al definir <code>NEXT_PUBLIC_SUPABASE_URL</code> y{" "}
-      <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.
+      <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.
     </p>
   );
 }

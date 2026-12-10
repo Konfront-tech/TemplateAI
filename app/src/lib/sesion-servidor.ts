@@ -33,7 +33,7 @@ function sinConfigurar(): Response {
   return Response.json(
     {
       error:
-        "El acceso no está configurado: faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en el servidor (y volver a desplegar).",
+        "El acceso no está configurado: faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY en el servidor (y volver a desplegar).",
     },
     { status: 503 },
   );
@@ -41,7 +41,7 @@ function sinConfigurar(): Response {
 
 export async function sinSesion(req: Request): Promise<Response | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   // Sin las variables de Supabase no hay cómo revisar la sesión. En
   // desarrollo se deja pasar (para ver las pantallas sin base); en
   // producción se NIEGA: antes se abría todo, y como NEXT_PUBLIC_* se fija al

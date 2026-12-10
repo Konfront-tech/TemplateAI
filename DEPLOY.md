@@ -50,10 +50,9 @@ Ninguna viaja con el proyecto. Hay que volver a capturarlas:
 | `RETELL_API_KEY` | Retell → API Keys |
 | `RETELL_AGENT_ID` | Retell → el agente del flujo. Sin ella, la campaña no se puede lanzar |
 | `RETELL_FROM_NUMBER` | `+52XXXXXXXXXX` |
-| `SUPABASE_URL` | Supabase → Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API (service_role) |
-| `NEXT_PUBLIC_SUPABASE_URL` | la misma URL de arriba |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API (anon public) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Settings → API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Settings → API Keys (`sb_publishable_…`, antes anon) |
+| `SUPABASE_SECRET_KEY` | Supabase → Settings → API Keys (`sb_secret_…`, antes service_role) |
 | `MOTOR_ACTIVO` | `1` para que el motor marque |
 | `MOTOR_SECRET` | la contraseña que también está en el disparador de la base |
 | `MOTOR_MAX_SIMULTANEAS` | `5` |
@@ -108,7 +107,7 @@ Cómo leer el resultado del paso 2:
 | Respuesta | Qué significa |
 | --- | --- |
 | `"corrio": true` | Todo bien: el aviso llegó, la llave coincide y el motor trabajó |
-| `"corrio": false, "motivo": "Supabase no está configurado"` | Faltan `SUPABASE_URL` o `SUPABASE_SERVICE_ROLE_KEY` en el servicio |
+| `"corrio": false, "motivo": "Supabase no está configurado"` | Faltan `NEXT_PUBLIC_SUPABASE_URL` o `SUPABASE_SECRET_KEY` en el servicio |
 | `status_code` 401 | El `MOTOR_SECRET` del disparador no coincide con el de Railway |
 | `status_code` 404 | La URL del disparador quedó apuntando al dominio anterior |
 | Sin filas | El disparador no existe: falta correr el SQL |

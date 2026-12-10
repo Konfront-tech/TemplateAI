@@ -262,7 +262,8 @@ la base y la función que recibe los avisos de Retell.
      `retell-webhook` → pega el código → en sus ajustes **apaga "Verify JWT"**.
 
    Agrega el secreto `RETELL_API_KEY` (*Edge Functions* → *Secrets*).
-   `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` los pone Supabase solo. Va
+   La URL y las llaves de Supabase las pone Supabase solo (la función usa la
+   secreta nueva de `SUPABASE_SECRET_KEYS`, o la *service_role* si no hay). Va
    sin verificación de JWT porque Retell la llama sin sesión; la función
    valida la firma de Retell. Su dirección es la del *webhook* del agente:
    `https://<proyecto>.supabase.co/functions/v1/retell-webhook`.
@@ -282,10 +283,9 @@ Van en `app/.env.local` (tu equipo) o en el panel de variables de Railway
 
 | Variable | Obligatoria | Qué es / de dónde sale |
 | --- | --- | --- |
-| `SUPABASE_URL` | Sí | Supabase → Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Sí | Supabase → Settings → API (`service_role`, **secreta**) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Sí | La misma URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sí | Supabase → Settings → API (`anon public`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Sí | Supabase → Settings → API (la del proyecto; la usan servidor y navegador) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Supabase → Settings → API Keys (`sb_publishable_…`, antes *anon*; pública) |
+| `SUPABASE_SECRET_KEY` | Sí | Supabase → Settings → API Keys (`sb_secret_…`, antes *service_role*; **secreta**, solo servidor) |
 | `RETELL_API_KEY` | Para llamar | Retell → API Keys |
 | `RETELL_AGENT_ID` | Para llamar | El agente del flujo de la campaña |
 | `RETELL_FROM_NUMBER` | Para llamar | Número de salida en formato E.164 (`+52…`) |

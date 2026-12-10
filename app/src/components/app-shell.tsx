@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-md text-center">
           <p className="text-base font-semibold text-fg">El acceso todavía no está configurado</p>
           <p className="mt-2 text-sm text-muted">
-            Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en el servidor. Se
+            Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY en el servidor. Se
             agregan y se vuelve a desplegar (se fijan al construir).
           </p>
         </div>

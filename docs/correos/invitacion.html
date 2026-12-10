@@ -1,0 +1,84 @@
+<!-- Plantilla "Invite user" de Supabase. Ver docs/correos/README.md -->
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Te invitaron al panel JIVI</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f6f7f9;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6f7f9;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; background-color:#ffffff; border:1px solid #e4e7ec; border-radius:16px;">
+            <!-- Encabezado -->
+            <tr>
+              <td align="center" style="padding:32px 32px 8px 32px;">
+                <img src="https://<dominio-de-la-app>/bayer.png" width="120" alt="Bayer" style="display:block; width:120px; height:auto; border:0;" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:8px 32px 0 32px; font-family:Arial, Helvetica, sans-serif; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#0091df; font-weight:bold;">
+                Programa de soporte a pacientes · JIVI
+              </td>
+            </tr>
+            <!-- Cuerpo -->
+            <tr>
+              <td style="padding:24px 32px 0 32px; font-family:Arial, Helvetica, sans-serif; color:#101828;">
+                <h1 style="margin:0 0 16px 0; font-size:22px; line-height:30px; color:#10384f;">
+                  Te dieron acceso al panel JIVI
+                </h1>
+                <p style="margin:0 0 16px 0; font-size:15px; line-height:24px;">
+                  Hola. Te crearon una cuenta en el panel de campañas de JIVI,
+                  donde se cargan los pacientes, se lanzan las llamadas y se
+                  da seguimiento a los resultados.
+                </p>
+                <p style="margin:0 0 24px 0; font-size:15px; line-height:24px;">
+                  Para entrar, elige tu contraseña con el botón de abajo. Tu
+                  usuario es <strong>{{ .Email }}</strong>.
+                </p>
+              </td>
+            </tr>
+            <!-- Botón -->
+            <tr>
+              <td align="center" style="padding:0 32px 24px 32px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" style="border-radius:10px; background-color:#0072b8;">
+                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:14px 28px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:10px;">
+                        Elegir mi contraseña
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px 24px 32px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:20px; color:#667085;">
+                Si el botón no funciona, copia este enlace en tu navegador:<br />
+                <a href="{{ .ConfirmationURL }}" style="color:#0072b8; word-break:break-all;">{{ .ConfirmationURL }}</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px 32px 32px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:20px; color:#667085;">
+                El enlace vence en poco tiempo. Si ya no funciona, pide a quien
+                administra el panel que te reenvíe la invitación.
+              </td>
+            </tr>
+            <!-- Pie -->
+            <tr>
+              <td style="padding:20px 32px; border-top:1px solid #e4e7ec; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px; color:#98a2b3;">
+                Recibiste este correo porque alguien del equipo de JIVI te dio
+                acceso al panel. Si no lo esperabas, puedes ignorarlo: sin
+                elegir una contraseña, la cuenta no se puede usar.
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0 0; font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#98a2b3;">
+            JIVI · Konfront para Bayer
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

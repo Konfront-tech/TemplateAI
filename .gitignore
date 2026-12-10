@@ -1,0 +1,30 @@
+# Dependencias y build de la app Next.js
+app/node_modules/
+app/.next/
+app/out/
+app/build/
+app/.turbo/
+app/next-env.d.ts
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+app/.env
+app/.env.*
+!app/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Documentos internos (minutas, diagramas) — contexto, no se versiona
+*.pdf
+/docs-internos/

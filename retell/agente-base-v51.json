@@ -1,0 +1,626 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 1792622130726,
+  "agent_name": "JIVI campaña",
+  "version_description": "",
+  "response_engine": {
+    "conversation_flow_id": "",
+    "type": "conversation-flow",
+    "version": 51
+  },
+  "webhook_url": "https://<proyecto>.supabase.co/functions/v1/retell-webhook",
+  "language": "es-419",
+  "data_storage_setting": "everything",
+  "opt_in_signed_url": false,
+  "end_call_after_silence_ms": 61000,
+  "version": 51,
+  "base_version": 50,
+  "assigned_tags": [],
+  "is_published": true,
+  "version_title": "",
+  "post_call_analysis_model": "gpt-4.1",
+  "pii_config": {
+    "categories": [],
+    "mode": "post_call"
+  },
+  "handbook_config": {
+    "customer_support": {},
+    "ai_disclosure": {}
+  },
+  "post_call_analysis_data": [
+    {
+      "description": "Was the delivery of the medication confirmed by the patient?",
+      "name": "entrega_confirmada",
+      "type": "number"
+    },
+    {
+      "description": "true si en cualquier momento de la llamada el paciente o quien contesta mencionó un problema de salud, síntoma, malestar, lesión o accidente, propio o del paciente, con cualquier palabra o variante (por ejemplo: sangre, sangrado, sangra, hemorragia, moretón, dolor, me duele, le duele, molestia, hinchazón, hinchado, inflamado, caída, se cayó, golpe, fractura, accidente, lesión, herida, mareo, desmayo, fiebre, vómito, reacción, alergia, ronchas, urgencias, hospitalizado, internado, emergencia, se siente mal). false si no.",
+      "name": "situacion_extemporanea",
+      "type": "boolean"
+    },
+    {
+      "description": "Si situacion_extemporanea es true: la palabra o frase exacta que dijo el paciente (por ejemplo \"me duele el brazo\"). Vacío si no.",
+      "name": "keyword_detectada",
+      "type": "string"
+    },
+    {
+      "description": "Was the call successfully transferred to a live agent due to an extemporaneous situation?",
+      "name": "transfer_exitosa",
+      "type": "boolean"
+    },
+    {
+      "description": "If the patient was not available, what date or time did the person who answered give for a callback? Leave empty if not mentioned.",
+      "examples": [],
+      "name": "fecha_reprog",
+      "type": "string"
+    },
+    {
+      "description": "Write a 1-3 sentence summary of the call based on the call transcript. Should capture the important information and actions taken during the call.",
+      "name": "call_summary",
+      "type": "system-presets"
+    },
+    {
+      "description": "Evaluate whether the agent had a successful call with the user. For a successful call, the agent should have a complete conversation with user, finished the task, and have not ran into technical issues, or caused user frustration. Besides, the agent was not blocked by a call screen or encountered voicemail.",
+      "name": "call_successful",
+      "type": "system-presets"
+    },
+    {
+      "description": "Evaluate user's sentiment, mood and satisfaction level.",
+      "name": "user_sentiment",
+      "type": "system-presets"
+    },
+    {
+      "description": "true SOLO si quien contestó dijo CLARAMENTE que este número está equivocado o no es del paciente: que se equivocaron o marcaron mal, que el número es incorrecto, que NO CONOCE a la persona buscada, que nadie con ese nombre vive o está ahí, que esa persona YA NO vive ahí, o que cambió de número / ya no usa ese número. false en cualquier otro caso: que el paciente no está o no puede contestar ahora, que es un familiar o conocido del paciente, que pidió que llamen más tarde, que dudó sobre el medicamento, los documentos o los frascos, o que no conoce a un doctor o a otra persona que no es el paciente.",
+      "name": "numero_equivocado",
+      "type": "boolean"
+    },
+    {
+      "description": "Si numero_equivocado es true: la frase exacta que dijo la persona (por ejemplo \"aquí no vive nadie con ese nombre\"). Vacío si no.",
+      "name": "numero_equivocado_frase",
+      "type": "string"
+    },
+    {
+      "description": "true SOLO si quien contestó dijo DOS O MÁS VECES que no entiende de qué se le habla o que no pidió ni tiene ningún medicamento (por ejemplo \"¿de qué medicamento me habla?\", \"yo no pedí nada\", \"no entiendo\"), Y NUNCA confirmó ser el paciente ni aceptó la disponibilidad de la entrega. false en cualquier otro caso, incluida una sola duda o dudas sobre qué son los documentos o los frascos.",
+      "name": "no_reconoce_entrega",
+      "type": "boolean"
+    }
+  ],
+  "voice_id": "retell-Alejandro",
+  "fallback_voice_ids": [],
+  "voice_temperature": 1,
+  "voice_speed": 0.94,
+  "enable_colloquial_model": false,
+  "volume": 1,
+  "enable_expressive_mode": false,
+  "max_call_duration_ms": 600000,
+  "interruption_sensitivity": 0.6,
+  "responsiveness": 0.9,
+  "voicemail_option": {
+    "action": {
+      "type": "hangup"
+    }
+  },
+  "allow_user_dtmf": true,
+  "allow_dtmf_interruption": false,
+  "user_dtmf_options": {},
+  "conversationFlow": {
+    "conversation_flow_id": "",
+    "version": 51,
+    "model_config": {
+      "type": "cascading",
+      "primary": {
+        "model": "gpt-4.1",
+        "tier": "standard"
+      }
+    },
+    "last_modification_timestamp": 1792622130745,
+    "global_prompt": "",
+    "nodes": [
+      {
+        "display_position": {
+          "x": 270,
+          "y": 222
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1792621978232-0",
+            "id": "edge-1",
+            "transition_condition": {
+              "prompt": "Sí",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780345989721-0",
+            "id": "edge-1780345402716-9biqq7o96",
+            "transition_condition": {
+              "prompt": "Dice que no es él ",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "start-node-1780344647904",
+        "instruction": {
+          "text": "\"Hola, buen dia. Hablo del programa de soporte a pacientes de Bayer. ¿Me comunico con {{nombre_paciente}}?\"",
+          "type": "static_text"
+        },
+        "name": "Welcome Node",
+        "skippable": false,
+        "start_speaker": "agent",
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 4566,
+          "y": 1566
+        },
+        "id": "end-call-node-1780344647904",
+        "name": "End Call",
+        "skippable": false,
+        "speak_during_execution": false,
+        "type": "end"
+      },
+      {
+        "display_position": {
+          "x": 822,
+          "y": 822
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780346427160-0",
+            "id": "conversation-1780345989721-0-edge-1780345989721-0",
+            "transition_condition": {
+              "prompt": "Sí",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780346146966-0",
+            "id": "edge-1780346124015-vhsmibqi8",
+            "transition_condition": {
+              "prompt": "No o no está seguro",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1780345989721-0",
+        "instruction": {
+          "text": "\"Entiendo. Me comunico de Bayer para confirmar la entrega del medicamento Yivi. ¿Es usted persona autorizada para recibirlo?\"",
+          "type": "static_text"
+        },
+        "name": "Conversation (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 3486,
+          "y": 1038
+        },
+        "edges": [],
+        "id": "conversation-1780346146966-0",
+        "instruction": {
+          "text": "Entendido, no hay problema. Un asesor se volverá a comunicar a la brevedad. Que tenga usted excelente dia. Hasta luego.",
+          "type": "static_text"
+        },
+        "name": "FINAL SIN CITA",
+        "skip_response_edge": {
+          "destination_node_id": "node-1780498976570",
+          "id": "skip-response-edge-1780346309464-eaps48ras",
+          "transition_condition": {
+            "prompt": "Skip response",
+            "type": "prompt"
+          }
+        },
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 1206,
+          "y": -114
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780346769431-0",
+            "id": "conversation-1780346427160-0-edge-1780346427160-0",
+            "transition_condition": {
+              "prompt": "Si",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1791238157008-0",
+            "id": "edge-1780346760412-j6djv4i1h",
+            "transition_condition": {
+              "prompt": "No",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1780346427160-0",
+        "instruction": {
+          "text": "Responde al saludo y después de hacerlo decir textualmente \"Le informo que esta llamada sera grabada con la finalidad de cumplir con las leyes aplicables al programa, asi como fines de calidad en el servicio. Si desea conocer nuestro aviso de privacidad, lo podra consultar al 800 522 9921. Me comunico para confirmar la entrega de su medicamento Yivi. ¿Estará disponible el {{fecha_entrega}} en un horario de {{hora_entrega}}?\"",
+          "type": "prompt"
+        },
+        "name": "Conversation (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 1806,
+          "y": -66
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780346925959-0",
+            "id": "edge-1780346793210-fcguo375g",
+            "transition_condition": {
+              "prompt": "Si",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780346146966-0",
+            "id": "edge-1780346800189-ukbqfayll",
+            "transition_condition": {
+              "prompt": "Le falta minimo uno",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1780346769431-0",
+        "instruction": {
+          "text": "Genial. Para poder recibir la entrega, necesitara tener a la mano su vigencia de derechohabiente, una copia del INE vigente de quien recibe el medicamento, y su registro de infusiones llenado con tinta azul. ¿Cuenta con la documentación completa para la entrega?\"",
+          "type": "static_text"
+        },
+        "name": "Conversation (Copy) (Copy) (Copy) (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 2454,
+          "y": -66
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780346965574-0",
+            "id": "edge-1787951041523-7ydcrkuox",
+            "transition_condition": {
+              "prompt": "Sí",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780346146966-0",
+            "id": "edge-1787951049494-ueqrtyt08",
+            "transition_condition": {
+              "prompt": "No",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1780346925959-0",
+        "instruction": {
+          "text": "Perfecto. En su proxima entrega le estaremos entregando {{frascos_texto}} . ¿Cuenta usted con los frascos vacíos para la fecha de la entrega?",
+          "type": "static_text"
+        },
+        "name": "Conversation (Copy) (Copy) (Copy) (Copy) (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 2958,
+          "y": -90
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780347033038-0",
+            "id": "edge-1780346992970-32ap20piu",
+            "transition_condition": {
+              "prompt": "Si",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780346146966-0",
+            "id": "edge-1780347003877-d6j5e1xej",
+            "transition_condition": {
+              "prompt": "No",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1780346965574-0",
+        "instruction": {
+          "text": "Perfecto. Tome en cuenta que el tiempo limite de espera del proveedor logistico es de quince minutos desde que llegue a su domicilio. Si no se completa la entrega en ese tiempo, la unidad debera retirarse. ¿Desea confirmar la entrega?",
+          "type": "static_text"
+        },
+        "name": "Conversation (Copy) (Copy) (Copy) (Copy) (Copy) (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 3558,
+          "y": 6
+        },
+        "edges": [],
+        "id": "conversation-1780347033038-0",
+        "instruction": {
+          "text": "Excelente. Su entrega queda confirmada para el día {{fecha_entrega}} de {{hora_entrega}}.  Que tenga un excelente dia. Hasta luego",
+          "type": "static_text"
+        },
+        "name": "FINAL cita conf",
+        "skip_response_edge": {
+          "destination_node_id": "node-1780498976570",
+          "id": "skip-response-edge-1789517696929-9dh819xnd",
+          "transition_condition": {
+            "prompt": "Skip response",
+            "type": "prompt"
+          }
+        },
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 4470,
+          "y": 534
+        },
+        "edges": [],
+        "finetune_transition_examples": [],
+        "global_node_setting": {
+          "condition": "El usuario (el paciente o quien contesta) menciona, EN CUALQUIER MOMENTO de la llamada, aunque sea antes de confirmar su identidad, durante el aviso de privacidad o interrumpiendo al agente, cualquier problema de salud, síntoma, malestar, lesión o accidente, propio o del paciente. Cuenta cualquier variante o forma de decirlo, por ejemplo: sangre, sangrado, sangra, hemorragia, moretón, dolor, me duele, le duele, molestia, hinchazón, hinchado, inflamado, caída, se cayó, golpe, fractura, accidente, lesión, herida, mareo, desmayo, fiebre, vómito, reacción, alergia, ronchas, urgencias, hospitalizado, internado, emergencia, se siente mal. SÍ cuenta: \"me duele el brazo\", \"se cayó ayer\", \"está sangrando\", \"le salió un moretón\", \"lo internaron\", \"tengo fiebre\". NO cuenta: contestar sí o no, decir que está bien, o hablar del hospital o del médico solo como dato de la entrega.",
+          "negative_finetune_examples": [],
+          "positive_finetune_examples": []
+        },
+        "id": "conversation-1780347981360-0",
+        "instruction": {
+          "text": "Lamento mucho lo que me comenta. Le voy a notificar de inmediato a un representante del programa que le puede ayudar. En un momento le regresamos la llamada, hasta luego.",
+          "type": "static_text"
+        },
+        "name": "EXTEMP",
+        "skip_response_edge": {
+          "destination_node_id": "node-1780498976570",
+          "id": "skip-response-edge-1780348142002-xkeelh9i8",
+          "transition_condition": {
+            "prompt": "Skip response",
+            "type": "prompt"
+          }
+        },
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "display_position": {
+          "x": 4086,
+          "y": 1206
+        },
+        "edges": [],
+        "else_edge": {
+          "destination_node_id": "end-call-node-1780344647904",
+          "id": "node-1780498976570-else-edge",
+          "transition_condition": {
+            "prompt": "Else",
+            "type": "prompt"
+          }
+        },
+        "id": "node-1780498976570",
+        "name": "Extract Variables",
+        "skippable": false,
+        "type": "extract_dynamic_variables",
+        "variables": [
+          {
+            "description": "The patient's name mentioned or used in the call",
+            "name": "nombre_paciente",
+            "type": "string"
+          },
+          {
+            "description": "The delivery date explicitly mentioned by the agent",
+            "name": "fecha_entrega",
+            "type": "string"
+          },
+          {
+            "description": "The delivery time window explicitly mentioned by the agent",
+            "name": "hora_entrega",
+            "type": "string"
+          },
+          {
+            "choices": [
+              "horario",
+              "no_documentacion",
+              "no_frascos"
+            ],
+            "description": "Why wasn't the date confirmed?",
+            "name": "motivo",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "display_position": {
+          "x": 1542,
+          "y": 798
+        },
+        "edges": [
+          {
+            "destination_node_id": "conversation-1780346769431-0",
+            "id": "conversation-1791238157008-0-edge-1791238157008-0",
+            "transition_condition": {
+              "prompt": "Sí",
+              "type": "prompt"
+            }
+          },
+          {
+            "destination_node_id": "conversation-1780346146966-0",
+            "id": "conversation-1791238157008-0-edge-1791238157008-1",
+            "transition_condition": {
+              "prompt": "No",
+              "type": "prompt"
+            }
+          }
+        ],
+        "id": "conversation-1791238157008-0",
+        "instruction": {
+          "text": "\"Entiendo. El medicamento también lo puede recibir una persona autorizada.  ¿Alguna de estas personas estará disponible el {{fecha_entrega}} en un horario de {{hora_entrega}}?\"",
+          "type": "static_text"
+        },
+        "name": "Conversation (Copy) (Copy)",
+        "skippable": false,
+        "type": "conversation"
+      },
+      {
+        "always_edge": {
+          "destination_node_id": "conversation-1780346427160-0",
+          "id": "always-edge-1792622016998-lfayjy6fd",
+          "transition_condition": {
+            "prompt": "Always",
+            "type": "prompt"
+          }
+        },
+        "display_position": {
+          "x": 702,
+          "y": 54
+        },
+        "edges": [],
+        "id": "conversation-1792621978232-0",
+        "instruction": {
+          "text": "\"¿Cómo se encuentra el día de hoy {{nombre_paciente}}?\"",
+          "type": "static_text"
+        },
+        "name": "Welcome Node (Copy)",
+        "skippable": false,
+        "start_speaker": "agent",
+        "type": "conversation"
+      }
+    ],
+    "components": [
+      {
+        "conversation_flow_component_id": "cf-component-1780345479317",
+        "name": "Component L1",
+        "nodes": [
+          {
+            "display_position": {
+              "x": 200,
+              "y": 100
+            },
+            "edges": [],
+            "id": "conversation-1780345479318",
+            "instruction": {
+              "text": "Describe what the AI should say or do",
+              "type": "prompt"
+            },
+            "name": "Conversation",
+            "skippable": false,
+            "type": "conversation"
+          },
+          {
+            "display_position": {
+              "x": 600,
+              "y": 100
+            },
+            "id": "component-end-1780345479318",
+            "instruction": {
+              "text": "Component completed",
+              "type": "static_text"
+            },
+            "name": "Exit Component",
+            "skippable": false,
+            "speak_during_execution": false,
+            "type": "end"
+          }
+        ],
+        "start_node_id": "conversation-1780345479318",
+        "tools": [],
+        "user_modified_timestamp": 1780345479318
+      },
+      {
+        "conversation_flow_component_id": "cf-component-1780348798508",
+        "name": "Component L2",
+        "nodes": [
+          {
+            "display_position": {
+              "x": 200,
+              "y": 100
+            },
+            "edges": [],
+            "id": "conversation-1780348798510",
+            "instruction": {
+              "text": "Describe what the AI should say or do",
+              "type": "prompt"
+            },
+            "name": "Conversation",
+            "skippable": false,
+            "type": "conversation"
+          }
+        ],
+        "start_node_id": "conversation-1780348798510",
+        "tools": [],
+        "user_modified_timestamp": 1780348798510
+      },
+      {
+        "conversation_flow_component_id": "cf-component-1780443670019",
+        "name": "Component L3",
+        "nodes": [
+          {
+            "display_position": {
+              "x": 200,
+              "y": 100
+            },
+            "edges": [],
+            "id": "conversation-1780443670023",
+            "instruction": {
+              "text": "Describe what the AI should say or do",
+              "type": "prompt"
+            },
+            "name": "Conversation",
+            "skippable": false,
+            "type": "conversation"
+          },
+          {
+            "display_position": {
+              "x": 600,
+              "y": 100
+            },
+            "id": "component-end-1780443670023",
+            "instruction": {
+              "text": "Component completed",
+              "type": "static_text"
+            },
+            "name": "Exit Component",
+            "skippable": false,
+            "speak_during_execution": false,
+            "type": "end"
+          }
+        ],
+        "start_node_id": "conversation-1780443670023",
+        "tools": [],
+        "user_modified_timestamp": 1780443670023
+      }
+    ],
+    "start_node_id": "start-node-1780344647904",
+    "start_speaker": "agent",
+    "model_choice": {
+      "type": "cascading",
+      "model": "gpt-4.1",
+      "high_priority": false,
+      "ultrafast": false
+    },
+    "knowledge_base_ids": [],
+    "kb_config": {
+      "filter_score": 0.6,
+      "top_k": 3
+    },
+    "begin_tag_display_position": {
+      "x": 122,
+      "y": 333
+    },
+    "is_published": true,
+    "is_transfer_cf": false
+  }
+}

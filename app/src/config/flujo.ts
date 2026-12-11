@@ -56,6 +56,8 @@ export const MOTIVOS = {
   no_quiso_confirmar: { etiqueta: "Sin motivo declarado", color: "bg-rose-400" },
   // De la demo
   no_le_interesa: { etiqueta: "No le interesa", color: "bg-slate-500" },
+  ya_tiene_solucion: { etiqueta: "Ya tiene una solución", color: "bg-teal-500" },
+  no_aplica: { etiqueta: "No le sirve a su empresa", color: "bg-cyan-600" },
   // Del núcleo
   colgo: { etiqueta: "Se cortó la llamada", color: "bg-amber-400" },
   numero_equivocado: { etiqueta: "Número equivocado", color: "bg-fuchsia-500" },

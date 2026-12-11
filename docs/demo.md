@@ -48,7 +48,7 @@ Es la única ruta pública que hace llamadas, así que:
 
 - solo funciona con `DEMO_ACTIVA=1` (para apagarla, se quita la variable);
 - solo teléfonos de México de 10 dígitos, y la casilla de consentimiento marcada;
-- una llamada por teléfono cada 24 horas;
+- llamadas por teléfono en 24 horas: **sin límite** por ahora (para probar varias veces); se enciende con `DEMO_MAX_POR_TELEFONO` (p. ej. `1`);
 - 3 solicitudes por IP por hora (`DEMO_MAX_POR_IP`);
 - 30 demos al día en total (`DEMO_MAX_DIARIAS`);
 - captcha de Cloudflare Turnstile si se ponen sus dos llaves (opcional; recomendado si la página se comparte fuera de la reunión).
@@ -63,7 +63,7 @@ Es la única ruta pública que hace llamadas, así que:
    - **Voz:** viene la misma de JIVI (`retell-Alejandro`, velocidad 0.94). Cámbiala si quieres otra para Kai.
    - **Webhook URL:** `https://<proyecto-demo>.supabase.co/functions/v1/retell-webhook` (la del Supabase del paso 2). El JSON **no la trae**: Retell no acepta importar una dirección de ejemplo, así que se pone a mano después de importar.
    - **Eventos del webhook:** `call_started`, `call_ended`, `call_analyzed` **y `transcript_updated`** (ya vienen en el JSON, en `webhook_events`). Sin `transcript_updated` la landing no muestra la conversación en vivo: solo verá "Marcando…" y al final el resultado.
-   - **Post-call analysis:** deben estar los campos `resultado`, `motivo`, `reintentar`, `numero_equivocado`, `numero_equivocado_frase`, `requiere_humano`, `requiere_humano_motivo` y `horario_preferido`. La app clasifica con ellos.
+   - **Post-call analysis:** deben estar los campos `resultado`, `siguiente_paso`, `dia_contacto`, `hora_contacto`, `interes`, `motivo`, `motivo_detalle`, `reintentar`, `numero_equivocado`, `numero_equivocado_frase`, `requiere_humano` y `requiere_humano_motivo` (ver *Qué datos saca de cada llamada*). La app clasifica con ellos y la landing los muestra.
 3. **Publica** el agente y copia su ID → `RETELL_AGENT_ID_DEMO`.
 4. El número: asígnalo al agente para llamadas salientes y copia su número en formato `+52…` → `RETELL_FROM_NUMBER`.
 
@@ -126,23 +126,47 @@ Instrucciones generales (*global prompt*): están completas en
 habla de "usted", breve y cálido; solo dice lo que sabe de la solución; si no
 sabe algo o le preguntan precios, ofrece que alguien del equipo lo explique.
 
+El prompt general incluye la fecha de hoy (`{{current_time_America/Mexico_City}}`,
+variable que pone Retell) para que Kai convierta "el jueves" en "jueves 17 de
+diciembre" y lo repita al cerrar; así el análisis saca el día con fecha.
+
 | Nodo | Tipo | Dice | Si… → va a |
 | --- | --- | --- | --- |
 | Saludo (inicio) | texto fijo | "Hola, ¿qué tal? ¿Hablo con {{nombre_hablado}}?" | es la persona → Presentación · no es / número equivocado → Número equivocado |
-| Presentación | texto fijo | "¡Qué gusto saludarle! Soy Kai, el asistente de voz de Konfront. Le llamo porque acaba de pedir una demostración para {{empresa}} desde nuestra página, y esta misma llamada es la demostración: así puedo confirmar citas, entregas o pagos con cada uno de sus clientes, y en cuanto colgamos, el resultado aparece en el panel de su equipo. ¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?" | sí → Horario · no / ocupado → Cierre sin interés · pregunta algo → Dudas |
-| Dudas | prompt | Responde en una o dos frases con lo de las instrucciones generales y vuelve a preguntar si le gustaría que le contacten | sí → Horario · no → Cierre sin interés |
-| Horario | texto fijo | "¡Excelente! ¿Qué día y en qué horario le queda mejor que le contactemos?" | dijo día u horario → Cierre: le contactamos · no → Cierre sin interés |
-| Cierre: le contactamos | prompt | Repite el día y horario y dice: "Le paso el dato a nuestro equipo. Gracias por probar a Kai, {{nombre_hablado}}. ¡Que tenga excelente día!" | → Fin |
-| Cierre sin interés | texto fijo | "Sin problema, {{nombre_hablado}}, gracias por probar a Kai. Si más adelante quiere platicarlo, nos encuentra en la página de Konfront. ¡Que tenga excelente día!" | → Fin |
+| Presentación | texto fijo | "¡Qué gusto saludarle! Soy Kai, el asistente de voz de Konfront. Le llamo porque acaba de pedir una demostración para {{empresa}} desde nuestra página, y esta misma llamada es la demostración: así puedo confirmar citas, entregas o pagos con cada uno de sus clientes, y en cuanto colgamos, en la página verá cómo queda registrado lo que platicamos. ¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?" | sí → Horario · no → Por qué no · ocupado / en otro momento → Llamar en otro momento · pregunta algo → Dudas |
+| Dudas | prompt | Responde en una o dos frases con lo de las instrucciones generales y vuelve a preguntar si le gustaría que le contacten | sí → Horario · no → Por qué no · ocupado → Llamar en otro momento |
+| Horario | texto fijo | "¡Excelente! ¿Qué día y a qué hora le queda mejor que le contactemos?" | dijo día u horario → Qué le interesa · no → Por qué no |
+| Qué le interesa | texto fijo | "Perfecto. Y para que llegue preparado quien le contacte: ¿qué le gustaría resolver con Kai en {{empresa}}? Por ejemplo, confirmar citas, entregas, cobranza u otra cosa." | → Cierre: le contactamos |
+| Cierre: le contactamos | prompt | Repite el día con fecha, el horario y lo que le interesa, y dice: "Le paso el dato a nuestro equipo. Gracias por probar a Kai, {{nombre_hablado}}. ¡Que tenga excelente día!" | → Fin |
+| Por qué no | texto fijo | "Entiendo, {{nombre_hablado}}. Para mejorar, ¿me podría decir en una frase por qué no le interesa por ahora?" | → Cierre sin interés |
+| Cierre sin interés | texto fijo | "Gracias por decírmelo, {{nombre_hablado}}, y por probar a Kai. Si más adelante quiere platicarlo, nos encuentra en la página de Konfront. ¡Que tenga excelente día!" | → Fin |
+| Llamar en otro momento | texto fijo | "Claro, no le quito más tiempo. ¿Qué día y a qué hora le puedo volver a llamar?" | dijo día u hora → Cierre: le volvemos a llamar · no quiere → Cierre sin interés |
+| Cierre: le volvemos a llamar | prompt | Repite el día con fecha y el horario, y dice: "Ahí le llamamos. Gracias, {{nombre_hablado}}, ¡que tenga excelente día!" | → Fin |
 | Número equivocado | texto fijo | "Disculpe la molestia, parece que marqué al número equivocado. ¡Que tenga buen día!" | → Fin |
 | Pide una persona | texto fijo, **nodo global** | "Claro que sí. Le pido a alguien de nuestro equipo que le llame en cuanto esté disponible. Gracias por su tiempo, ¡que tenga excelente día!" | → Fin. Se activa en cualquier momento si pide un humano o se molesta |
 
 Los nodos de cierre pasan a **Fin** sin esperar respuesta (*skip response*).
 
-**Cómo queda clasificada:** "sí" → Confirmada; "no" → No confirmada · No le
-interesa; no es la persona → Número equivocado; pide una persona →
-Requiere atención (pasa a seguimiento); se cortó antes de contestar → se
-reintenta una vez a los 5 minutos.
+## Qué datos saca de cada llamada
+
+Los llena el análisis post-llamada de Retell (unos segundos después de
+colgar). La landing los muestra en vivo y con ellos clasifica la app.
+
+| Caso | `resultado` | `siguiente_paso` | Además | Lo que ve la persona en la página |
+| --- | --- | --- | --- | --- |
+| Quiere que lo contacten | `confirmada` | `contactar` | `dia_contacto` ("jueves 17 de diciembre"), `hora_contacto` ("por la mañana"), `interes` ("confirmar citas") | "Ana, te contactamos el jueves 17 de diciembre, por la mañana" · "Para platicar sobre: confirmar citas" |
+| Está ocupado, pide otra llamada | `confirmada` | `volver_a_llamar` | `dia_contacto`, `hora_contacto` | "Te volvemos a llamar el …" |
+| No le interesa | `no_confirmada` | `ninguno` | `motivo` (`no_le_interesa`, `ya_tiene_solucion`, `no_aplica`, `otro`) y `motivo_detalle` (en sus palabras) | "Entendido: no te vamos a contactar" · "Motivo: ya trabajan con otro proveedor" |
+| Pide hablar con una persona | `requiere_humano` | `ninguno` | `requiere_humano` = sí, `requiere_humano_motivo` | "Alguien de nuestro equipo te llamará" y el porqué |
+| No es la persona | `no_confirmada` | `ninguno` | `motivo` = `numero_equivocado`, `numero_equivocado` = sí, `numero_equivocado_frase` | "Número equivocado" |
+| Se cortó antes de contestar | `no_confirmada` | `ninguno` | `motivo` = `colgo`, `reintentar` = sí | "No contestaste: Kai lo vuelve a intentar a las …" (un reintento a los 5 min) |
+
+Siempre vienen también los de Retell: `call_summary` (resumen),
+`call_successful` y `user_sentiment`.
+
+En el panel: `confirmada` → Confirmada; `no_confirmada` → No confirmada con su
+motivo (`config/flujo.ts`, sección de motivos); `requiere_humano` → Requiere
+atención (pasa a seguimiento).
 
 ## Pendiente si se usa más allá de la reunión
 

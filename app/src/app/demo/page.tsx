@@ -15,7 +15,8 @@
 // app/api/demo/estado).
 
 import { useEffect, useRef, useState } from "react";
-import type { FaseDemo, LineaDemo } from "@/app/api/demo/estado/route";
+import type { DatosDemo, FaseDemo, LineaDemo } from "@/app/api/demo/estado/route";
+import { MOTIVOS } from "@/config/flujo";
 import {
   BarChart3,
   CalendarCheck,
@@ -340,17 +341,11 @@ type EstadoLlamada = {
   lineas: LineaDemo[];
   resultado: string | null;
   proximoIntento: string | null;
-};
-
-const RESULTADOS: Record<string, { texto: string; clase: string }> = {
-  confirmada: { texto: "Quiere que lo contactemos", clase: "bg-[#19C7E6]/15 text-[#0B6E80]" },
-  no_confirmada: { texto: "No le interesa por ahora", clase: "bg-[#D2D6DB]/50 text-[#4D5761]" },
-  requiere_humano: { texto: "Pidió hablar con una persona", clase: "bg-[#9747FF]/15 text-[#6B2BC2]" },
-  sin_definir: { texto: "Sin resultado claro", clase: "bg-[#FFD045]/25 text-[#8A5A00]" },
+  datos: DatosDemo | null;
 };
 
 function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFase: (f: FaseDemo) => void }) {
-  const [llamada, setLlamada] = useState<EstadoLlamada>({ fase: "marcando", lineas: [], resultado: null, proximoIntento: null });
+  const [llamada, setLlamada] = useState<EstadoLlamada>({ fase: "marcando", lineas: [], resultado: null, proximoIntento: null, datos: null });
   const caja = useRef<HTMLDivElement>(null);
 
   // Pregunta cada segundo y medio hasta que la llamada termina.
@@ -390,6 +385,7 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
     marcando: "Marcando a tu celular…",
     en_llamada: "Llamada en curso",
     reintento: "No contestaste",
+    analizando: "Llamada terminada",
     terminada: "Llamada terminada",
     sin_respuesta: "No pudimos comunicarnos",
   };
@@ -397,7 +393,6 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
   const hora = llamada.proximoIntento
     ? new Date(llamada.proximoIntento).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })
     : null;
-  const resultado = llamada.resultado ? RESULTADOS[llamada.resultado] : null;
 
   return (
     <div className="burbuja-entra rounded-3xl border border-[#013DCE]/25 bg-white p-6 shadow-xl shadow-[#013DCE]/10 sm:p-8">
@@ -456,12 +451,102 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
         )}
       </div>
 
-      {fase === "terminada" && (
-        <div className="burbuja-entra mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F9FAFB] px-4 py-3 text-sm">
-          <span className="text-[#6C727E]">Así queda en el panel de tu equipo</span>
-          {resultado && <span className={"rounded-full px-3 py-1 font-medium " + resultado.clase}>{resultado.texto}</span>}
-        </div>
+      {(fase === "analizando" || fase === "terminada") && (
+        <DatosDeLaLlamada datos={llamada.datos} resultado={llamada.resultado} nombre={seguimiento.nombre} />
       )}
+    </div>
+  );
+}
+
+// --- lo que registró Kai al colgar -----------------------------------------
+//
+// Llega unos segundos después de colgar (el análisis de Retell). Mientras,
+// se ve "Registrando…"; luego aparece el anuncio y los datos uno por uno.
+
+type Anuncio = { titulo: string; detalle: string | null; tono: string };
+
+const cuando = (d: DatosDemo) => [d.dia, d.hora].filter(Boolean).join(", ") || null;
+const motivoLegible = (d: DatosDemo) =>
+  d.motivoDetalle ?? (d.motivo ? (MOTIVOS as Record<string, { etiqueta: string }>)[d.motivo]?.etiqueta ?? null : null);
+
+function anuncioDe(d: DatosDemo, resultado: string | null, nombre: string): Anuncio {
+  const r = d.resultado ?? resultado;
+  if (r === "confirmada" && d.siguientePaso === "volver_a_llamar") {
+    return { titulo: `Te volvemos a llamar${cuando(d) ? ` el ${cuando(d)}` : ""}`, detalle: "Lo agendamos tal como lo pediste.", tono: "from-[#013DCE] to-[#1D72F1]" };
+  }
+  if (r === "confirmada") {
+    return {
+      titulo: `${nombre}, te contactamos${cuando(d) ? ` el ${cuando(d)}` : " muy pronto"}`,
+      detalle: d.interes ? `Para platicar sobre: ${d.interes}` : "Alguien de nuestro equipo te buscará.",
+      tono: "from-[#013DCE] to-[#19C7E6]",
+    };
+  }
+  if (r === "requiere_humano") {
+    return { titulo: "Alguien de nuestro equipo te llamará", detalle: d.porQuePersona, tono: "from-[#6B2BC2] to-[#9747FF]" };
+  }
+  if (d.motivo === "numero_equivocado") {
+    return { titulo: "Número equivocado", detalle: "No volveremos a llamar a este número.", tono: "from-[#4D5761] to-[#6C727E]" };
+  }
+  if (r === "no_confirmada") {
+    const m = motivoLegible(d);
+    return { titulo: "Entendido: no te vamos a contactar", detalle: m ? `Motivo: ${m}` : null, tono: "from-[#4D5761] to-[#6C727E]" };
+  }
+  return { titulo: "Llamada registrada", detalle: null, tono: "from-[#4D5761] to-[#6C727E]" };
+}
+
+const ETIQUETA_RESULTADO: Record<string, string> = {
+  confirmada: "Quiere que lo contactemos",
+  no_confirmada: "No le interesa por ahora",
+  requiere_humano: "Pidió hablar con una persona",
+};
+const ETIQUETA_PASO: Record<string, string> = {
+  contactar: "Contactarlo para platicar",
+  volver_a_llamar: "Volver a llamarle",
+  ninguno: "Ninguno",
+};
+
+function DatosDeLaLlamada({ datos, resultado, nombre }: { datos: DatosDemo | null; resultado: string | null; nombre: string }) {
+  if (!datos || !(datos.resultado ?? resultado)) {
+    return (
+      <div className="burbuja-entra mt-6 flex items-center gap-3 rounded-2xl bg-[#F0F7FF] px-4 py-4 text-sm text-[#1D72F1]">
+        <Loader2 className="size-4 animate-spin" />
+        {MARCA.asistente} está registrando los datos de la llamada…
+      </div>
+    );
+  }
+  const anuncio = anuncioDe(datos, resultado, nombre);
+  const r = datos.resultado ?? resultado ?? "";
+  const filas: [string, string | null][] = [
+    ["Resultado", ETIQUETA_RESULTADO[r] ?? null],
+    ["Siguiente paso", datos.siguientePaso ? (ETIQUETA_PASO[datos.siguientePaso] ?? datos.siguientePaso) : null],
+    ["Día", datos.dia],
+    ["Horario", datos.hora],
+    ["Le interesa", datos.interes],
+    ["Motivo", r === "no_confirmada" ? motivoLegible(datos) : null],
+    ["Por qué", r === "requiere_humano" ? datos.porQuePersona : null],
+  ];
+  return (
+    <div className="mt-6 space-y-3">
+      <div className={"burbuja-entra rounded-2xl bg-gradient-to-br px-5 py-4 text-white shadow-lg " + anuncio.tono}>
+        <p className="flex items-center gap-2 text-lg font-bold leading-snug">
+          <CheckCircle2 className="size-5 shrink-0" />
+          {anuncio.titulo}
+        </p>
+        {anuncio.detalle && <p className="mt-1 text-sm text-white/90">{anuncio.detalle}</p>}
+      </div>
+      <div className="rounded-2xl border border-[#D2D6DB]/70 bg-[#F9FAFB] px-4 py-3">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#9DA4AE]">Así llega al panel de tu equipo</p>
+        <dl className="mt-2 divide-y divide-[#D2D6DB]/60 text-sm">
+          {filas
+            .filter(([, v]) => v)
+            .map(([k, v], i) => (
+              <div key={k} className="burbuja-entra flex justify-between gap-4 py-2" style={{ animationDelay: `${0.25 + i * 0.2}s` }}>
+                <dt className="text-[#6C727E]">{k}</dt>
+                <dd className="text-right font-medium text-[#1F2A37]">{v}</dd>
+              </div>
+            ))}
+        </dl>
+      </div>
     </div>
   );
 }

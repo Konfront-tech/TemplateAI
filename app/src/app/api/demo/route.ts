@@ -5,7 +5,7 @@
 //   · solo si DEMO_ACTIVA=1 (interruptor para apagarla sin desplegar);
 //   · captcha de Cloudflare Turnstile si TURNSTILE_SECRET_KEY está puesto;
 //   · solo celulares/fijos de México (10 dígitos);
-//   · una llamada por teléfono cada 24 horas;
+//   · DEMO_MAX_POR_TELEFONO llamadas por teléfono en 24 horas (sin límite si no está);
 //   · DEMO_MAX_POR_IP por hora desde la misma IP (3 por omisión);
 //   · DEMO_MAX_DIARIAS en total al día (30 por omisión).
 //
@@ -92,13 +92,17 @@ export async function POST(req: Request) {
   const crmId = `DEMO-${telefono}`;
   const hace24h = new Date(ahora - 86_400_000).toISOString();
 
-  // Una por teléfono cada 24 horas.
-  const { count: delTelefono } = await sb
-    .from("campana_contactos")
-    .select("id", { count: "exact", head: true })
-    .eq("crm_id", crmId)
-    .gte("creado_en", hace24h);
-  if ((delTelefono ?? 0) > 0) return error("A este número ya le llamamos hoy. Intenta mañana.", 429);
+  // Por teléfono en 24 horas, solo si DEMO_MAX_POR_TELEFONO está puesto (se
+  // quitó por omisión para poder probar varias veces con el mismo número).
+  const maxPorTelefono = numero(process.env.DEMO_MAX_POR_TELEFONO, 0);
+  if (maxPorTelefono > 0) {
+    const { count: delTelefono } = await sb
+      .from("campana_contactos")
+      .select("id", { count: "exact", head: true })
+      .eq("crm_id", crmId)
+      .gte("creado_en", hace24h);
+    if ((delTelefono ?? 0) >= maxPorTelefono) return error("A este número ya le llamamos hoy. Intenta mañana.", 429);
+  }
 
   // Tope diario total.
   const { count: hoy } = await sb

@@ -127,3 +127,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .burbuja-entra, .punto-escribe, .onda-llamada, .telefono-suena { animation: none; }
 }
+
+/* Landing: la palabra del titular y el brillo que flota (app/demo). */
+@keyframes palabra-entra {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.palabra-entra {
+  animation: palabra-entra 0.5s ease-out both;
+}
+@keyframes flotar {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-30px, 25px); }
+}
+.flotar {
+  animation: flotar 12s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .palabra-entra, .flotar { animation: none; }
+}
+
+/* Los enlaces de la landing (#probar, #casos…) bajan suave. */
+html {
+  scroll-behavior: smooth;
+}

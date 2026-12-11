@@ -19,18 +19,19 @@ import type { DatosDemo, FaseDemo, LineaDemo } from "@/app/api/demo/estado/route
 import { MOTIVOS } from "@/config/flujo";
 import {
   BarChart3,
-  CalendarCheck,
   CheckCircle2,
   Loader2,
+  Mic,
   PhoneCall,
   RefreshCw,
-  Repeat,
   ShieldCheck,
-  Truck,
-  Wallet,
+  Sparkles,
+  Upload,
+  Zap,
 } from "lucide-react";
 import { MARCA } from "@/config/marca";
 import { LogoKonfirma, OrbeKai } from "@/components/marca";
+import { Aparece, CasosDeUso, LlamadaFinal, Navegacion, PalabraRotativa, Preguntas } from "./secciones";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -63,10 +64,14 @@ export default function DemoPage() {
 
   return (
     <main className="min-h-screen bg-[#FCFCFD] text-[#4D5761]">
+      <Navegacion />
       <Hero onEnviado={setSeguimiento} />
       <ConoceAKai seguimiento={seguimiento} />
       <ComoFunciona />
-      <Usos />
+      <CasosDeUso />
+      <Ventajas />
+      <Preguntas />
+      <LlamadaFinal />
       <Pie />
     </main>
   );
@@ -76,23 +81,23 @@ export default function DemoPage() {
 
 function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#081D5D] via-[#013DCE] to-[#1D72F1] text-white">
-      <div aria-hidden className="pointer-events-none absolute -right-32 -top-40 size-[560px] rounded-full bg-[#19C7E6]/25 blur-3xl" />
+    <section id="inicio" className="relative overflow-hidden bg-gradient-to-br from-[#081D5D] via-[#013DCE] to-[#1D72F1] text-white">
+      <div aria-hidden className="flotar pointer-events-none absolute -right-32 -top-40 size-[560px] rounded-full bg-[#8FE9D4]/25 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-32 size-[460px] rounded-full bg-[#9747FF]/20 blur-3xl" />
-      <div className="relative mx-auto max-w-6xl px-6 pt-8">
-        <LogoKonfirma oscuro conEmpresa />
-      </div>
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:pb-28">
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-28 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:pb-28 lg:pt-32">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-white/90">
-            <span className="size-2 rounded-full bg-[#19C7E6]" />
-            Agentes de voz con IA
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#8FE9D4] opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-[#8FE9D4]" />
+            </span>
+            Agentes de voz con IA · by {MARCA.empresa}
           </span>
           <h1 className="mt-6 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-            Confirma con cada cliente.{" "}
-            <span className="bg-gradient-to-r from-[#19C7E6] to-[#C9B5FF] bg-clip-text text-transparent">
-              Todos al mismo tiempo.
-            </span>
+            Confirma <PalabraRotativa />
+            <br />
+            con cada cliente.{" "}
+            <span className="text-white/90">Todos al mismo tiempo.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/85">
             Con {MARCA.producto}, {MARCA.asistente} llama a tus clientes, confirma citas,
@@ -106,13 +111,15 @@ function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
               "Al colgar, el resultado ya está en el panel de tu equipo",
             ].map((t) => (
               <li key={t} className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#19C7E6]" />
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#8FE9D4]" />
                 {t}
               </li>
             ))}
           </ul>
         </div>
-        <Formulario onEnviado={onEnviado} />
+        <div id="probar" className="scroll-mt-24">
+          <Formulario onEnviado={onEnviado} />
+        </div>
       </div>
     </section>
   );
@@ -623,29 +630,34 @@ function Escribiendo({ kai }: { kai: boolean }) {
 
 function ComoFunciona() {
   const pasos = [
-    { icono: PhoneCall, titulo: `${MARCA.asistente} te llama`, texto: "Te saluda por tu nombre y te explica para qué llama, como lo haría alguien de tu equipo." },
-    { icono: CalendarCheck, titulo: "Confirma contigo", texto: "Conversa, resuelve dudas sencillas y confirma lo que necesitas: una cita, una entrega, un pago." },
-    { icono: BarChart3, titulo: "Tu equipo ve el resultado", texto: "Al colgar queda registrado: confirmado, no confirmado o a quién hay que darle seguimiento." },
+    { icono: Upload, titulo: "Subes tus contactos", texto: "Una lista con nombre, teléfono y lo que hay que confirmar. Eliges el guion y lanzas la campaña." },
+    { icono: PhoneCall, titulo: `${MARCA.asistente} llama a todos`, texto: "Al mismo tiempo, saludando a cada quien por su nombre y conversando como alguien de tu equipo." },
+    { icono: BarChart3, titulo: "Ves el resultado al momento", texto: "Al colgar queda registrado: confirmado, no confirmado o a quién hay que darle seguimiento." },
   ];
   return (
-    <section className="bg-gradient-to-b from-[#FEFEFE] to-[#F0F7FF]">
+    <section id="como-funciona" className="scroll-mt-16 bg-gradient-to-b from-[#FEFEFE] to-[#F0F7FF]">
       <div className="mx-auto max-w-6xl px-6 py-20">
-        <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Así funciona</p>
-        <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D]">
-          Una conversación real, de principio a fin
-        </h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <Aparece>
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Así funciona</p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
+            De tu lista de contactos a resultados, en minutos
+          </h2>
+        </Aparece>
+        <div className="relative mt-12 grid gap-6 md:grid-cols-3">
+          <div aria-hidden className="absolute left-[16%] right-[16%] top-[46px] hidden h-0.5 bg-gradient-to-r from-[#1D72F1]/0 via-[#1D72F1]/30 to-[#1D72F1]/0 md:block" />
           {pasos.map((p, i) => (
-            <div key={p.titulo} className="rounded-2xl border border-[#D2D6DB]/70 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-[#F0F7FF] text-[#013DCE]">
-                  <p.icono className="size-5" />
-                </span>
-                <span className="text-sm font-semibold text-[#9DA4AE]">0{i + 1}</span>
+            <Aparece key={p.titulo} retraso={i * 150}>
+              <div className="group relative h-full rounded-2xl border border-[#D2D6DB]/70 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#1D72F1]/40 hover:shadow-xl">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 items-center justify-center rounded-xl bg-[#F0F7FF] text-[#013DCE] transition group-hover:bg-[#013DCE] group-hover:text-white">
+                    <p.icono className="size-5" />
+                  </span>
+                  <span className="text-sm font-semibold text-[#9DA4AE]">Paso {i + 1}</span>
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-[#081D5D]">{p.titulo}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed">{p.texto}</p>
               </div>
-              <h3 className="mt-5 text-lg font-semibold text-[#081D5D]">{p.titulo}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed">{p.texto}</p>
-            </div>
+            </Aparece>
           ))}
         </div>
       </div>
@@ -653,46 +665,37 @@ function ComoFunciona() {
   );
 }
 
-// --- para qué sirve --------------------------------------------------------
+// --- por qué Konfirma -------------------------------------------------------
 
-function Usos() {
-  const usos = [
-    { icono: CalendarCheck, titulo: "Citas", texto: "Confirma, reagenda y reduce las inasistencias." },
-    { icono: Truck, titulo: "Entregas", texto: "Verifica fecha, horario y quién recibe antes de salir a ruta." },
-    { icono: Wallet, titulo: "Cobranza", texto: "Recuerda pagos y registra promesas de pago." },
-    { icono: Repeat, titulo: "Seguimiento", texto: "Retoma carritos abandonados, encuestas y renovaciones." },
-  ];
+function Ventajas() {
   const ventajas = [
-    { icono: RefreshCw, texto: "Reintenta solo, a otra hora y en otro teléfono, si no le contestan." },
-    { icono: ShieldCheck, texto: "Escala a una persona cuando la conversación lo necesita." },
-    { icono: BarChart3, texto: "Métricas y reportes de cada campaña, listos para descargar." },
+    { icono: Zap, titulo: "Cientos de llamadas a la vez", texto: "Lo que a tu equipo le toma días, en una tarde. Sin crecer la plantilla." },
+    { icono: RefreshCw, titulo: "Reintenta solo", texto: "Si no contestan, vuelve a llamar a otra hora y a otro teléfono del contacto." },
+    { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, queda marcado para tu equipo." },
+    { icono: Mic, titulo: "Grabado y transcrito", texto: "Cada llamada se graba y se transcribe para que veas qué se dijo." },
+    { icono: BarChart3, titulo: "Métricas y reportes", texto: "Resultados por campaña al momento y reportes listos para descargar." },
+    { icono: Sparkles, titulo: "Hecho a tu medida", texto: "Tu guion, tus datos y tu forma de hablar. Konfront lo implementa contigo." },
   ];
   return (
     <section className="mx-auto max-w-6xl px-6 py-20">
-      <div className="grid gap-12 lg:grid-cols-2">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Para tu operación</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#081D5D]">
-            Cientos de llamadas al día, sin crecer el equipo
-          </h2>
-          <ul className="mt-8 space-y-4">
-            {ventajas.map((v) => (
-              <li key={v.texto} className="flex items-start gap-3">
-                <v.icono className="mt-0.5 size-5 shrink-0 text-[#013DCE]" />
-                {v.texto}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {usos.map((u) => (
-            <div key={u.titulo} className="rounded-2xl border border-[#D2D6DB]/70 bg-white p-5">
-              <u.icono className="size-6 text-[#1D72F1]" />
-              <h3 className="mt-3 font-semibold text-[#081D5D]">{u.titulo}</h3>
-              <p className="mt-1 text-sm leading-relaxed">{u.texto}</p>
+      <Aparece>
+        <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Por qué {MARCA.producto}</p>
+        <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
+          Todo lo que tu equipo haría por teléfono, sin la fila de pendientes
+        </h2>
+      </Aparece>
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {ventajas.map((v, i) => (
+          <Aparece key={v.titulo} retraso={(i % 3) * 120}>
+            <div className="group h-full rounded-2xl border border-[#D2D6DB]/70 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-[#8FE9D4] hover:shadow-xl">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#8FE9D4]/40 to-[#19C7E6]/20 text-[#0B4D4D] transition group-hover:scale-110">
+                <v.icono className="size-5" />
+              </span>
+              <h3 className="mt-4 font-semibold text-[#081D5D]">{v.titulo}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed">{v.texto}</p>
             </div>
-          ))}
-        </div>
+          </Aparece>
+        ))}
       </div>
     </section>
   );

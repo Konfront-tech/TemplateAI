@@ -1,31 +1,57 @@
 // La identidad del producto: el isotipo y el logo de Konfirma, y el orbe de
 // Kai (el asistente de voz). Los nombres salen de config/marca.ts.
 //
-// Konfirma usa los azules de Konfront (#013DCE, #081D5D) con su propio acento
-// cian (#19C7E6): se nota que es de la familia, pero tiene cara propia. Kai
-// lleva cian → violeta (#9747FF): la voz, lo que habla.
+// El logo de Konfirma va en tinta verde azulado (#0B4D4D) con menta
+// (#8FE9D4); la página usa los azules de Konfront, así que se nota que es de
+// la familia. Kai lleva cian → violeta (#9747FF): la voz, lo que habla.
 
+import { Nunito } from "next/font/google";
 import { MARCA } from "@/config/marca";
 
-// Un globo de conversación con una palomita: hablar y confirmar.
-export function IsotipoKonfirma({ className = "size-9" }: { className?: string }) {
+// Letra redondeada solo para el logo.
+const fuenteLogo = Nunito({ subsets: ["latin"], weight: ["800"] });
+
+// Colores propios de Konfirma: tinta verde azulado y menta.
+export const COLOR_TINTA = "#0B4D4D";
+export const COLOR_MENTA = "#8FE9D4";
+
+// El símbolo: un globo de conversación con una palomita (hablar y confirmar)
+// y tres ondas de voz arriba. En el logo ocupa el lugar de la "o".
+export function GloboKonfirma({
+  className = "size-9",
+  color = COLOR_TINTA,
+  palomita = COLOR_MENTA,
+}: {
+  className?: string;
+  color?: string;
+  palomita?: string;
+}) {
   return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="kfm-fondo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#013DCE" />
-          <stop offset="100%" stopColor="#19C7E6" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="0 0 48 56" className={className} aria-hidden>
+      {/* ondas de voz */}
+      <rect x="26" y="5" width="4.6" height="9" rx="2.3" fill={color} />
+      <rect x="33" y="0" width="4.6" height="14" rx="2.3" fill={color} />
+      <rect x="40" y="3" width="4.6" height="11" rx="2.3" fill={color} />
+      {/* globo con su colita abajo a la izquierda */}
       <path
-        d="M20 3C10.1 3 3 9.6 3 18c0 4.4 2 8.3 5.2 11.1L7 36.2c-.2 1 .8 1.7 1.7 1.2l7.1-3.9c1.3.3 2.8.5 4.2.5 9.9 0 17-6.6 17-15S29.9 3 20 3Z"
-        fill="url(#kfm-fondo)"
+        d="M23 18c9.4 0 17 7.2 17 16.2S32.4 50.4 23 50.4c-2.2 0-4.3-.4-6.2-1.1L9.4 55c-1.1.8-2.6-.1-2.4-1.5l1-8.3C6.9 42.4 6 38.4 6 34.2 6 25.2 13.6 18 23 18Z"
+        fill={color}
       />
-      <path d="M12.5 18.5l5 5L28 13" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15.5 34.5l5.2 5.2L31 29.2" fill="none" stroke={palomita} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
+// Para lugares chicos (menú del panel, favicon): el símbolo en un cuadro menta.
+export function IsotipoKonfirma({ className = "size-9" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center justify-center rounded-[28%] bg-[#8FE9D4] ${className}`} aria-hidden>
+      <GloboKonfirma className="h-[78%] w-[78%]" />
+    </span>
+  );
+}
+
+// El logo: "K" + el globo en lugar de la "o" + "nfirma", en letra redondeada.
 export function LogoKonfirma({
   oscuro = false,
   tamano = "md",
@@ -35,21 +61,25 @@ export function LogoKonfirma({
   tamano?: "sm" | "md" | "lg";
   conEmpresa?: boolean;
 }) {
-  const iso = { sm: "size-7", md: "size-9", lg: "size-14" }[tamano];
-  const texto = { sm: "text-lg", md: "text-2xl", lg: "text-5xl" }[tamano];
+  const texto = { sm: "text-2xl", md: "text-[32px]", lg: "text-5xl" }[tamano];
+  const tinta = oscuro ? "#FFFFFF" : COLOR_TINTA;
+  const resto = MARCA.producto.slice(2); // "nfirma"
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <IsotipoKonfirma className={iso} />
-      <span className="flex flex-col leading-none">
-        <span className={`${texto} font-bold tracking-tight ${oscuro ? "text-white" : "text-[#081D5D]"}`}>
-          {MARCA.producto}
-        </span>
-        {conEmpresa && (
-          <span className={`mt-1 text-[11px] font-medium ${oscuro ? "text-white/60" : "text-[#6C727E]"}`}>
-            by {MARCA.empresa}
-          </span>
-        )}
+    <span className="inline-flex flex-col leading-none" aria-label={MARCA.producto}>
+      <span className={`${fuenteLogo.className} ${texto} inline-flex items-end font-extrabold tracking-tight`} style={{ color: tinta }} aria-hidden>
+        <span>{MARCA.producto.charAt(0)}</span>
+        <GloboKonfirma
+          className="mb-[-0.1em] ml-[-0.08em] mr-[-0.14em] h-[1.5em] w-[1.29em]"
+          color={tinta}
+          palomita={oscuro ? COLOR_TINTA : COLOR_MENTA}
+        />
+        <span>{resto}</span>
       </span>
+      {conEmpresa && (
+        <span className={`mt-1.5 text-[11px] font-medium ${oscuro ? "text-white/60" : "text-[#6C727E]"}`}>
+          by {MARCA.empresa}
+        </span>
+      )}
     </span>
   );
 }

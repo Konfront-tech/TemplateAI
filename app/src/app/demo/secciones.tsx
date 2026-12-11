@@ -69,7 +69,6 @@ export function Aparece({
 const ENLACES = [
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#casos", texto: "Casos de uso" },
-  { href: "#entrantes-y-salientes", texto: "Entrantes y salientes" },
   { href: "#preguntas", texto: "Preguntas" },
 ];
 
@@ -394,10 +393,10 @@ export function EntradaYSalida() {
   const [modo, setModo] = useState<keyof typeof MODOS>("saliente");
   const m = MODOS[modo];
   return (
-    <section id="entrantes-y-salientes" className="scroll-mt-20 bg-gradient-to-b from-[#F0F7FF] to-[#FEFEFE]">
+    <section id="como-funciona" className="scroll-mt-20 bg-gradient-to-b from-[#FEFEFE] to-[#F0F7FF]">
       <div className="mx-auto max-w-6xl px-6 py-20">
         <Aparece>
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Entrantes y salientes</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Así funciona</p>
           <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
             {MARCA.asistente} llama y también contesta
           </h2>

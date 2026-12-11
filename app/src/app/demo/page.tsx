@@ -26,7 +26,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Sparkles,
-  Upload,
   Zap,
 } from "lucide-react";
 import { MARCA } from "@/config/marca";
@@ -67,9 +66,8 @@ export default function DemoPage() {
       <Navegacion />
       <Hero onEnviado={setSeguimiento} />
       <ConoceAKai seguimiento={seguimiento} />
-      <ComoFunciona />
-      <CasosDeUso />
       <EntradaYSalida />
+      <CasosDeUso />
       <Ventajas />
       <Preguntas />
       <LlamadaFinal />
@@ -624,45 +622,6 @@ function Escribiendo({ kai }: { kai: boolean }) {
         <span key={i} className="punto-escribe size-1.5 rounded-full bg-[#1D72F1]" style={{ animationDelay: `${i * 0.18}s` }} />
       ))}
     </span>
-  );
-}
-
-// --- cómo funciona -------------------------------------------------------
-
-function ComoFunciona() {
-  const pasos = [
-    { icono: Upload, titulo: "Subes tus contactos", texto: "Una lista con nombre, teléfono y lo que hay que confirmar. Eliges el guion y lanzas la campaña." },
-    { icono: PhoneCall, titulo: `${MARCA.asistente} llama a todos`, texto: "Hasta 20 a la vez, saludando a cada quien por su nombre y conversando como alguien de tu equipo." },
-    { icono: BarChart3, titulo: "Ves el resultado al momento", texto: "Al colgar queda registrado: confirmado, no confirmado o a quién hay que darle seguimiento." },
-  ];
-  return (
-    <section id="como-funciona" className="scroll-mt-16 bg-gradient-to-b from-[#FEFEFE] to-[#F0F7FF]">
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <Aparece>
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Así funciona</p>
-          <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
-            De tu lista de contactos a resultados, en minutos
-          </h2>
-        </Aparece>
-        <div className="relative mt-12 grid gap-6 md:grid-cols-3">
-          <div aria-hidden className="absolute left-[16%] right-[16%] top-[46px] hidden h-0.5 bg-gradient-to-r from-[#1D72F1]/0 via-[#1D72F1]/30 to-[#1D72F1]/0 md:block" />
-          {pasos.map((p, i) => (
-            <Aparece key={p.titulo} retraso={i * 150}>
-              <div className="group relative h-full rounded-2xl border border-[#D2D6DB]/70 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#1D72F1]/40 hover:shadow-xl">
-                <div className="flex items-center gap-3">
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-[#F0F7FF] text-[#013DCE] transition group-hover:bg-[#013DCE] group-hover:text-white">
-                    <p.icono className="size-5" />
-                  </span>
-                  <span className="text-sm font-semibold text-[#9DA4AE]">Paso {i + 1}</span>
-                </div>
-                <h3 className="mt-5 text-lg font-semibold text-[#081D5D]">{p.titulo}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed">{p.texto}</p>
-              </div>
-            </Aparece>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 

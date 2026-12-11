@@ -92,6 +92,18 @@ Cuando se aprenda algo nuevo, se agrega aquí.
 
 ---
 
+### Una sola llave de webhook por workspace de Retell
+
+Retell firma **todos** los avisos de un workspace con una sola llave, la que
+tiene la etiqueta *Webhook* en *Settings → API Keys*. Si se marca otra ("Set as
+webhook key"), cada función que verifica con la anterior empieza a rechazar
+los avisos (401) y las llamadas se quedan sin resultado. La dirección del
+webhook sí puede ser distinta por agente (`webhook_url` del agente).
+
+**Regla:** cada cliente (y la demo) en **su propio workspace** de Retell, con
+su llave de webhook. Nunca cambiar la llave de webhook de un workspace que ya
+está en producción.
+
 ## Telefonía
 
 ### Todas las llamadas en `user_declined` con 0 ms

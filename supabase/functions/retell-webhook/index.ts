@@ -88,6 +88,25 @@ function mapCallToRow(call: any, rawPayload: unknown) {
   };
 }
 
+// La transcripción como texto ("Agent: …\nUser: …"). A media llamada Retell
+// no siempre manda `transcript`; entonces se arma con los turnos de
+// `transcript_object` o `transcript_with_tool_calls` (sin las herramientas).
+// deno-lint-ignore no-explicit-any
+function transcripcionDe(call: any): string {
+  if (typeof call.transcript === "string" && call.transcript.trim()) return call.transcript;
+  const turnos = Array.isArray(call.transcript_object)
+    ? call.transcript_object
+    : Array.isArray(call.transcript_with_tool_calls)
+      ? call.transcript_with_tool_calls
+      : [];
+  return turnos
+    // deno-lint-ignore no-explicit-any
+    .filter((t: any) => (t?.role === "agent" || t?.role === "user") && typeof t.content === "string" && t.content.trim())
+    // deno-lint-ignore no-explicit-any
+    .map((t: any) => `${t.role === "agent" ? "Agent" : "User"}: ${t.content.trim()}`)
+    .join("\n");
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return new Response("method not allowed", { status: 405 });
@@ -142,10 +161,12 @@ Deno.serve(async (req: Request) => {
     // Llega en cada turno mientras se habla (la landing de la demo muestra la
     // conversación en vivo). Solo se escribe la transcripción: el estado y el
     // análisis los traen los otros avisos.
-    if (typeof call.transcript === "string" && call.transcript) {
+    const texto = transcripcionDe(call);
+    console.log(`[transcript_updated] call_id=${call.call_id} letras=${texto.length}`);
+    if (texto) {
       const { error } = await supabase
         .from("retell_calls")
-        .upsert({ call_id: call.call_id, transcript: call.transcript }, { onConflict: "call_id" });
+        .upsert({ call_id: call.call_id, transcript: texto }, { onConflict: "call_id" });
       if (error) {
         console.error("Error guardando la transcripción:", error.message);
         return new Response("internal error", { status: 500 });

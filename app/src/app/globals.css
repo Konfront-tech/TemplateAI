@@ -109,6 +109,21 @@ body {
 .punto-escribe {
   animation: punto-escribe 1.1s ease-in-out infinite;
 }
+@keyframes onda-llamada {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.onda-llamada {
+  animation: onda-llamada 1.6s ease-out infinite;
+}
+@keyframes telefono-suena {
+  0%, 50%, 100% { transform: rotate(0); }
+  5%, 15%, 25%, 35% { transform: rotate(-14deg); }
+  10%, 20%, 30%, 40% { transform: rotate(14deg); }
+}
+.telefono-suena {
+  animation: telefono-suena 1.6s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .burbuja-entra, .punto-escribe { animation: none; }
+  .burbuja-entra, .punto-escribe, .onda-llamada, .telefono-suena { animation: none; }
 }

@@ -402,7 +402,7 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
             {activa && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#19C7E6] opacity-75" />}
             <span className={"relative inline-flex size-2.5 rounded-full " + (activa ? "bg-[#19C7E6]" : "bg-[#9DA4AE]")} />
           </span>
-          {encabezado[fase]}
+          {fase === "en_llamada" && lineas.length === 0 ? "Llamando a tu celular…" : encabezado[fase]}
         </span>
         <span
           className={
@@ -415,11 +415,7 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
       </div>
 
       <div ref={caja} className="mt-5 max-h-[420px] min-h-[220px] space-y-3 overflow-y-auto pr-1">
-        {lineas.length === 0 && fase === "marcando" && (
-          <p className="burbuja-entra py-10 text-center text-[15px] text-[#6C727E]">
-            Contesta cuando suene, {seguimiento.nombre}: aquí vas a ver la conversación mientras hablas con {MARCA.asistente}.
-          </p>
-        )}
+        {lineas.length === 0 && (fase === "marcando" || fase === "en_llamada") && <Sonando nombre={seguimiento.nombre} />}
         {fase === "reintento" && lineas.length === 0 && (
           <p className="burbuja-entra py-10 text-center text-[15px] text-[#6C727E]">
             {MARCA.asistente} lo vuelve a intentar{hora ? ` a las ${hora}` : " en unos minutos"}. Ten tu teléfono a la mano.
@@ -444,7 +440,7 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
             </p>
           </div>
         ))}
-        {fase === "en_llamada" && (
+        {fase === "en_llamada" && lineas.length > 0 && (
           <div className={lineas.at(-1)?.quien === "kai" ? "flex justify-end" : "flex"}>
             <Escribiendo kai={lineas.at(-1)?.quien !== "kai"} />
           </div>
@@ -562,6 +558,25 @@ function TextoQueAparece({ texto }: { texto: string }) {
     return () => window.clearTimeout(t);
   }, [quieto, vistas, palabras.length]);
   return <>{quieto ? texto : palabras.slice(0, Math.max(vistas, 1)).join(" ")}</>;
+}
+
+// Mientras suena el teléfono: un teléfono con ondas, no los puntos de "escribiendo".
+function Sonando({ nombre }: { nombre: string }) {
+  return (
+    <div className="burbuja-entra flex flex-col items-center py-8 text-center">
+      <span className="relative flex size-20 items-center justify-center">
+        <span className="onda-llamada absolute inset-0 rounded-full bg-[#19C7E6]/30" />
+        <span className="onda-llamada absolute inset-0 rounded-full bg-[#19C7E6]/30" style={{ animationDelay: "0.8s" }} />
+        <span className="relative flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-[#013DCE] to-[#1D72F1] shadow-lg">
+          <PhoneCall className="telefono-suena size-7 text-white" />
+        </span>
+      </span>
+      <p className="mt-5 text-base font-semibold text-[#081D5D]">Contesta tu celular, {nombre}</p>
+      <p className="mt-1 max-w-xs text-sm text-[#6C727E]">
+        En cuanto hables con {MARCA.asistente}, aquí vas a ver la conversación.
+      </p>
+    </div>
+  );
 }
 
 // Tres puntos mientras alguien habla.

@@ -61,7 +61,7 @@ Es la única ruta pública que hace llamadas, así que:
    Si la importación falla, créalo a mano con la tabla de abajo ("El guion").
 2. Revisa en el agente:
    - **Voz:** viene la misma de JIVI (`retell-Alejandro`, velocidad 0.94). Cámbiala si quieres otra para Kai.
-   - **Webhook URL:** `https://<proyecto-demo>.supabase.co/functions/v1/retell-webhook` (la del Supabase del paso 2).
+   - **Webhook URL:** `https://<proyecto-demo>.supabase.co/functions/v1/retell-webhook` (la del Supabase del paso 2). El JSON **no la trae**: Retell no acepta importar una dirección de ejemplo, así que se pone a mano después de importar.
    - **Eventos del webhook:** `call_started`, `call_ended`, `call_analyzed` **y `transcript_updated`** (ya vienen en el JSON, en `webhook_events`). Sin `transcript_updated` la landing no muestra la conversación en vivo: solo verá "Marcando…" y al final el resultado.
    - **Post-call analysis:** deben estar los campos `resultado`, `motivo`, `reintentar`, `numero_equivocado`, `numero_equivocado_frase`, `requiere_humano`, `requiere_humano_motivo` y `horario_preferido`. La app clasifica con ellos.
 3. **Publica** el agente y copia su ID → `RETELL_AGENT_ID_DEMO`.

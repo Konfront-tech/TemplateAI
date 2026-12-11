@@ -9,7 +9,6 @@
     "conversation_flow_id": "",
     "version": 0
   },
-  "webhook_url": "https://<proyecto>.supabase.co/functions/v1/retell-webhook",
   "webhook_events": ["call_started", "call_ended", "call_analyzed", "transcript_updated"],
   "language": "es-419",
   "data_storage_setting": "everything",

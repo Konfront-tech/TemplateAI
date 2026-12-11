@@ -1,5 +1,5 @@
 // Lo que ve en vivo quien pidió la demo: en qué va su llamada y lo que se ha
-// dicho. La landing lo consulta cada segundo y medio mientras dura.
+// dicho. La landing lo consulta cada 0.7 s mientras dura.
 //
 // Pública, pero solo entrega UNA llamada: la de la campaña cuyo id le devolvió
 // POST /api/demo a ese navegador (un uuid que no se puede adivinar). Solo
@@ -10,6 +10,7 @@
 // retell_calls.transcript (el agente debe tener ese evento encendido).
 
 import { supabaseConfigurado, supabaseServer } from "@/lib/supabase-server";
+import { TIPOS_DEMO } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +77,7 @@ export async function GET(req: Request) {
     .from("campanas")
     .select("id")
     .eq("id", id)
-    .eq("tipo", "demo")
+    .in("tipo", TIPOS_DEMO)
     .gte("creada_en", haceUnaHora)
     .maybeSingle();
   if (!campana) return Response.json({ error: "No encontrada." }, { status: 404 });

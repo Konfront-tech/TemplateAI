@@ -28,6 +28,17 @@ pasa después a la plantilla como módulo.
 | `lib/flujos/index.ts` | El flujo `demo` clasifica con el análisis post-llamada (`clasificarPorAnalisis`) |
 | `retell/agente-demo.json` | El agente de Retell listo para importar |
 
+## La voz
+
+En el formulario se elige **voz de mujer** (por omisión) o **de hombre**. Son
+dos agentes en Retell con el mismo guion: `retell/agente-demo.json` (hombre) y
+`retell/agente-demo-mujer.json` (mujer: dice "la asistente"; la voz se cambia
+en Retell después de importar). La de mujer va en un flujo propio
+(`demo_mujer` en `config/flujo.ts`, variable `RETELL_AGENT_ID_DEMO_MUJER`).
+
+Kai dice el nombre completo solo al saludar ("¿Hablo con Ana Pérez?");
+después usa `{{primer_nombre}}`, que manda la landing.
+
 ## La llamada en vivo
 
 Al enviar el formulario, la página baja sola a la sección de Kai y el
@@ -38,7 +49,11 @@ panel.
 
 Cómo llega: Retell manda el aviso `transcript_updated` en cada turno → la
 función `retell-webhook` guarda la transcripción en `retell_calls` → la
-landing pregunta cada 1.5 s a `/api/demo/estado?id=<campaña>`. El id es el
+landing pregunta cada 0.7 s a `/api/demo/estado?id=<campaña>`. Retell avisa
+**al terminar cada turno**, no palabra por palabra: el texto de Kai aparece
+cuando termina su frase (la animación lo escribe en ese momento). Para verlo
+mientras habla haría falta el *monitor WebSocket* de Retell y un servidor que
+lo retransmita; no está hecho. El id es el
 que `POST /api/demo` le devolvió a ese navegador; esa ruta solo entrega esa
 llamada (campañas de tipo demo de la última hora) y nada más de la base.
 
@@ -84,7 +99,8 @@ Variables:
 | Variable | Valor |
 | --- | --- |
 | `RETELL_API_KEY` | la de la cuenta de Retell de Konfront |
-| `RETELL_AGENT_ID_DEMO` | el del paso 1 |
+| `RETELL_AGENT_ID_DEMO` | el agente con voz de hombre, del paso 1 |
+| `RETELL_AGENT_ID_DEMO_MUJER` | el agente con voz de mujer, del paso 1 (sin ella, la opción "voz de mujer" usa el de hombre) |
 | `RETELL_FROM_NUMBER` | el del paso 1 |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`), `SUPABASE_SECRET_KEY` (`sb_secret_…`) | del paso 2 (Settings → API Keys) |
 | `MOTOR_ACTIVO` | `1` |
@@ -132,16 +148,16 @@ diciembre" y lo repita al cerrar; así el análisis saca el día con fecha.
 
 | Nodo | Tipo | Dice | Si… → va a |
 | --- | --- | --- | --- |
-| Saludo (inicio) | texto fijo | "Hola, ¿qué tal? ¿Hablo con {{nombre_hablado}}?" | es la persona → Presentación · no es / número equivocado → Número equivocado |
-| Presentación | texto fijo | "¡Qué gusto saludarle! Soy Kai, el asistente de voz de Konfront. Le llamo porque acaba de pedir una demostración para {{empresa}} desde nuestra página, y esta misma llamada es la demostración: así puedo confirmar citas, entregas o pagos con cada uno de sus clientes, y en cuanto colgamos, en la página verá cómo queda registrado lo que platicamos. ¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?" | sí → Horario · no → Por qué no · ocupado / en otro momento → Llamar en otro momento · pregunta algo → Dudas |
+| Saludo (inicio) | texto fijo | "Buenas tardes, soy Kai, el asistente de voz de Konfront ¿Hablo con {{nombre_hablado}}?" (nombre completo: es la única vez) | es la persona → Presentación · no es / número equivocado → Número equivocado |
+| Presentación | texto fijo | "¡Qué gusto saludarle! Le llamo porque acaba de pedir una demostración para {{empresa}} desde nuestra página. Puedo confirmar citas, calificar prospectos, lanzar llamadas simultáneas en segundos, y analizar resultados en tiempo real. ¿Le gustaría que alguien de nuestro equipo le contacte para platicar cómo aplicarlo en {{empresa}}?" | sí → Horario · no → Por qué no · ocupado / en otro momento → Llamar en otro momento · pregunta algo → Dudas |
 | Dudas | prompt | Responde en una o dos frases con lo de las instrucciones generales y vuelve a preguntar si le gustaría que le contacten | sí → Horario · no → Por qué no · ocupado → Llamar en otro momento |
 | Horario | texto fijo | "¡Excelente! ¿Qué día y a qué hora le queda mejor que le contactemos?" | dijo día u horario → Qué le interesa · no → Por qué no |
 | Qué le interesa | texto fijo | "Perfecto. Y para que llegue preparado quien le contacte: ¿qué le gustaría resolver con Kai en {{empresa}}? Por ejemplo, confirmar citas, entregas, cobranza u otra cosa." | → Cierre: le contactamos |
-| Cierre: le contactamos | prompt | Repite el día con fecha, el horario y lo que le interesa, y dice: "Le paso el dato a nuestro equipo. Gracias por probar a Kai, {{nombre_hablado}}. ¡Que tenga excelente día!" | → Fin |
-| Por qué no | texto fijo | "Entiendo, {{nombre_hablado}}. Para mejorar, ¿me podría decir en una frase por qué no le interesa por ahora?" | → Cierre sin interés |
-| Cierre sin interés | texto fijo | "Gracias por decírmelo, {{nombre_hablado}}, y por probar a Kai. Si más adelante quiere platicarlo, nos encuentra en la página de Konfront. ¡Que tenga excelente día!" | → Fin |
+| Cierre: le contactamos | prompt | Repite el día con fecha, el horario y lo que le interesa, y dice: "Le paso el dato a nuestro equipo. Gracias por probar a Kai, {{primer_nombre}}. ¡Que tenga excelente día!" | → Fin |
+| Por qué no | texto fijo | "Entiendo, {{primer_nombre}}. Para mejorar, ¿me podría decir en una frase por qué no le interesa por ahora?" | → Cierre sin interés |
+| Cierre sin interés | texto fijo | "Gracias por decírmelo, {{primer_nombre}}, y por probar a Kai. Si más adelante quiere platicarlo, nos encuentra en la página de Konfront. ¡Que tenga excelente día!" | → Fin |
 | Llamar en otro momento | texto fijo | "Claro, no le quito más tiempo. ¿Qué día y a qué hora le puedo volver a llamar?" | dijo día u hora → Cierre: le volvemos a llamar · no quiere → Cierre sin interés |
-| Cierre: le volvemos a llamar | prompt | Repite el día con fecha y el horario, y dice: "Ahí le llamamos. Gracias, {{nombre_hablado}}, ¡que tenga excelente día!" | → Fin |
+| Cierre: le volvemos a llamar | prompt | Repite el día con fecha y el horario, y dice: "Ahí le llamamos. Gracias, {{primer_nombre}}, ¡que tenga excelente día!" | → Fin |
 | Número equivocado | texto fijo | "Disculpe la molestia, parece que marqué al número equivocado. ¡Que tenga buen día!" | → Fin |
 | Pide una persona | texto fijo, **nodo global** | "Claro que sí. Le pido a alguien de nuestro equipo que le llame en cuanto esté disponible. Gracias por su tiempo, ¡que tenga excelente día!" | → Fin. Se activa en cualquier momento si pide un humano o se molesta |
 

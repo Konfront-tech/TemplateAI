@@ -123,6 +123,7 @@ function Formulario({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
   const [empresa, setEmpresa] = useState("");
   const [telefono, setTelefono] = useState("");
   const [acepta, setAcepta] = useState(false);
+  const [voz, setVoz] = useState<"mujer" | "hombre">("mujer");
   const [captcha, setCaptcha] = useState("");
   const [estado, setEstado] = useState<Estado>({ tipo: "listo" });
   const cajaCaptcha = useRef<HTMLDivElement>(null);
@@ -159,7 +160,7 @@ function Formulario({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
       const r = await fetch("/api/demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, empresa, telefono: digitos, acepta, captcha }),
+        body: JSON.stringify({ nombre, empresa, telefono: digitos, acepta, captcha, voz }),
       });
       const d = (await r.json().catch(() => ({}))) as { error?: string; seguimiento?: string };
       if (!r.ok) throw new Error(d.error ?? "No pudimos programar la llamada.");
@@ -234,6 +235,28 @@ function Formulario({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
             <span className="mt-1 block text-xs text-[#FF8511]">Deben ser 10 dígitos.</span>
           )}
         </label>
+        <div>
+          <span className="mb-1.5 block text-sm font-medium text-[#1F2A37]">¿Con qué voz quieres que te llame {MARCA.asistente}?</span>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup">
+            {(["mujer", "hombre"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={voz === v}
+                onClick={() => setVoz(v)}
+                className={
+                  "h-11 rounded-xl border text-sm font-medium transition " +
+                  (voz === v
+                    ? "border-[#013DCE] bg-[#F0F7FF] text-[#013DCE] ring-4 ring-[#1D72F1]/15"
+                    : "border-[#D2D6DB] bg-white text-[#4D5761] hover:border-[#1D72F1]")
+                }
+              >
+                Voz de {v}
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
@@ -333,7 +356,7 @@ function ConoceAKai({ seguimiento }: { seguimiento: Seguimiento | null }) {
 
 // --- la llamada real, en vivo ------------------------------------------------
 
-const CADA_MS = 1500;
+const CADA_MS = 700;
 const TOPE_MS = 15 * 60_000; // después de esto deja de preguntar
 
 type EstadoLlamada = {
@@ -348,7 +371,7 @@ function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFa
   const [llamada, setLlamada] = useState<EstadoLlamada>({ fase: "marcando", lineas: [], resultado: null, proximoIntento: null, datos: null });
   const caja = useRef<HTMLDivElement>(null);
 
-  // Pregunta cada segundo y medio hasta que la llamada termina.
+  // Pregunta cada 0.7 s hasta que la llamada termina.
   useEffect(() => {
     let vivo = true;
     let t: number | undefined;
@@ -554,7 +577,7 @@ function TextoQueAparece({ texto }: { texto: string }) {
   const [quieto] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     if (quieto || vistas >= palabras.length) return;
-    const t = window.setTimeout(() => setVistas((v) => v + 1), 70);
+    const t = window.setTimeout(() => setVistas((v) => v + 1), 35);
     return () => window.clearTimeout(t);
   }, [quieto, vistas, palabras.length]);
   return <>{quieto ? texto : palabras.slice(0, Math.max(vistas, 1)).join(" ")}</>;

@@ -18,6 +18,7 @@ import { clasificarPorAnalisis } from "./por-analisis";
 const FLUJOS: Record<TipoCampana, Flujo> = {
   entrega: flujoEntrega,
   demo: { clasificar: clasificarPorAnalisis },
+  demo_mujer: { clasificar: clasificarPorAnalisis },
 };
 
 // Un tipo desconocido se clasifica como el primero registrado.

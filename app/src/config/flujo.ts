@@ -26,6 +26,13 @@ export const FLUJOS = {
     descripcion: "Llamada de demostración pedida desde la landing.",
     variableAgente: "RETELL_AGENT_ID_DEMO",
   },
+  // La misma demo con voz de mujer (en la landing se elige la voz).
+  demo_mujer: {
+    etiqueta: "Demo (voz de mujer)",
+    titulo: "Demo",
+    descripcion: "Llamada de demostración pedida desde la landing, con voz de mujer.",
+    variableAgente: "RETELL_AGENT_ID_DEMO_MUJER",
+  },
 } as const;
 
 // --- 2. Cómo se muestra cada resultado ----------------------------------

@@ -22,6 +22,7 @@ import {
 import { supabaseConfigurado, supabaseServer } from "@/lib/supabase-server";
 import { telefonoValido, tieneCaracteresRaros } from "@/lib/datos-validos";
 import { agenteDe } from "@/lib/retell-server";
+import { TIPOS_DEMO, primerNombre } from "@/lib/demo";
 import { tick } from "@/lib/motor";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
   if (!supabaseConfigurado()) return error("Supabase no está configurado en el servidor.", 501);
   if (!agenteDe("demo")) return error("Falta configurar el agente de la demo.", 501);
 
-  let body: { nombre?: string; empresa?: string; telefono?: string; acepta?: boolean; captcha?: string };
+  let body: { nombre?: string; empresa?: string; telefono?: string; acepta?: boolean; captcha?: string; voz?: string };
   try {
     body = await req.json();
   } catch {
@@ -108,11 +109,15 @@ export async function POST(req: Request) {
   const { count: hoy } = await sb
     .from("campanas")
     .select("id", { count: "exact", head: true })
-    .eq("tipo", "demo")
+    .in("tipo", TIPOS_DEMO)
     .gte("creada_en", hace24h);
   if ((hoy ?? 0) >= numero(process.env.DEMO_MAX_DIARIAS, 30)) {
     return error("Por hoy ya no hay demos disponibles. Intenta mañana.", 429);
   }
+
+  // La voz que eligió: cada una es su propio agente en Retell. Si el de voz de
+  // mujer no está configurado, se usa el otro para que la demo no falle.
+  const tipo = body.voz === "mujer" && agenteDe("demo_mujer") ? "demo_mujer" : "demo";
 
   try {
     const base = await listarPacientesMaestro();
@@ -123,14 +128,22 @@ export async function POST(req: Request) {
     }
     const campana = await crearCampana({
       nombre: `Demo · ${empresa} · ${nombre}`,
-      tipo: "demo",
+      tipo,
       descripcion: "Pedida desde la landing.",
       creadaPor: "Landing de demo",
       archivoOrigen: "landing",
       columnas: ["Empresa"],
       lanzar: true,
       pacientes: [
-        { crmId, nombre, telefonoPrincipal: telefono, telefono2: "", telefono3: "", variables: { Empresa: empresa } },
+        {
+          crmId,
+          nombre,
+          telefonoPrincipal: telefono,
+          telefono2: "",
+          telefono3: "",
+          // primer_nombre: el agente dice el nombre completo solo al saludar.
+          variables: { Empresa: empresa, primer_nombre: primerNombre(nombre) },
+        },
       ],
     });
     porIp.set(ip, [...recientes, ahora]);

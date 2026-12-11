@@ -362,7 +362,7 @@ const PREGUNTAS: [string, string][] = [
   ],
   [
     "¿Qué pasa si no contestan?",
-    "Reintenta solo, a otra hora y en otro teléfono si el contacto tiene más de uno. Tú no tienes que estar pendiente.",
+    "Vuelve a llamar solo, y los reintentos los defines tú: cuántas veces, cada cuánto tiempo (por ejemplo, 3 intentos cada 2 horas) y en qué horario. Si el contacto tiene otro teléfono, también lo intenta ahí. Tú no tienes que estar pendiente.",
   ],
   [
     "¿Y si la persona quiere hablar con alguien?",

@@ -670,7 +670,7 @@ function ComoFunciona() {
 function Ventajas() {
   const ventajas = [
     { icono: Zap, titulo: "Hasta 20 llamadas a la vez", texto: "Mientras tu equipo hace una llamada, Kai hace veinte. Sin crecer la plantilla." },
-    { icono: RefreshCw, titulo: "Reintenta solo", texto: "Si no contestan, vuelve a llamar a otra hora y a otro teléfono del contacto." },
+    { icono: RefreshCw, titulo: "Reintentos a tu medida", texto: "Si no contestan, vuelve a llamar solo. Tú decides cuántas veces, cada cuánto y en qué horario." },
     { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, queda marcado para tu equipo." },
     { icono: Mic, titulo: "Grabado y transcrito", texto: "Cada llamada se graba y se transcribe para que veas qué se dijo." },
     { icono: BarChart3, titulo: "Métricas y reportes", texto: "Resultados por campaña al momento y reportes listos para descargar." },

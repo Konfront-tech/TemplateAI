@@ -88,17 +88,24 @@ function mapCallToRow(call: any, rawPayload: unknown) {
   };
 }
 
-// La transcripción como texto ("Agent: …\nUser: …"). A media llamada Retell
-// no siempre manda `transcript`; entonces se arma con los turnos de
-// `transcript_object` o `transcript_with_tool_calls` (sin las herramientas).
+// La transcripción como texto ("Agent: …\nUser: …"). En transcript_updated
+// Retell no manda `call.transcript`: los turnos llegan en
+// `transcript_with_tool_calls` al nivel del aviso (o dentro de `call`, o en
+// `transcript_object`). Se toma el primero que traiga turnos, sin las
+// herramientas.
 // deno-lint-ignore no-explicit-any
-function transcripcionDe(call: any): string {
-  if (typeof call.transcript === "string" && call.transcript.trim()) return call.transcript;
-  const turnos = Array.isArray(call.transcript_object)
-    ? call.transcript_object
-    : Array.isArray(call.transcript_with_tool_calls)
-      ? call.transcript_with_tool_calls
-      : [];
+function transcripcionDe(payload: any, call: any): string {
+  for (const fuente of [call, payload]) {
+    if (typeof fuente?.transcript === "string" && fuente.transcript.trim()) return fuente.transcript;
+  }
+  const candidatos = [
+    payload?.transcript_with_tool_calls,
+    call?.transcript_with_tool_calls,
+    call?.transcript_object,
+    payload?.transcript_object,
+    payload?.transcript,
+  ];
+  const turnos = candidatos.find((c) => Array.isArray(c) && c.length > 0) ?? [];
   return turnos
     // deno-lint-ignore no-explicit-any
     .filter((t: any) => (t?.role === "agent" || t?.role === "user") && typeof t.content === "string" && t.content.trim())
@@ -161,8 +168,14 @@ Deno.serve(async (req: Request) => {
     // Llega en cada turno mientras se habla (la landing de la demo muestra la
     // conversación en vivo). Solo se escribe la transcripción: el estado y el
     // análisis los traen los otros avisos.
-    const texto = transcripcionDe(call);
+    const texto = transcripcionDe(payload, call);
     console.log(`[transcript_updated] call_id=${call.call_id} letras=${texto.length}`);
+    if (!texto) {
+      // Para saber dónde viene el texto: solo los nombres de los campos.
+      console.log(
+        `[transcript_updated] sin texto. Campos del aviso: ${Object.keys(payload).join(", ")} · de call: ${Object.keys(call).join(", ")}`,
+      );
+    }
     if (texto) {
       const { error } = await supabase
         .from("retell_calls")

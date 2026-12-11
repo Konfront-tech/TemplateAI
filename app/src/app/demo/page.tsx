@@ -97,7 +97,7 @@ function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
             Confirma <PalabraRotativa />
             <br />
             con cada cliente.{" "}
-            <span className="text-white/90">Todos al mismo tiempo.</span>
+            <span className="text-white/90">Sin que tu equipo levante el teléfono.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/85">
             Con {MARCA.producto}, {MARCA.asistente} llama a tus clientes, confirma citas,
@@ -631,7 +631,7 @@ function Escribiendo({ kai }: { kai: boolean }) {
 function ComoFunciona() {
   const pasos = [
     { icono: Upload, titulo: "Subes tus contactos", texto: "Una lista con nombre, teléfono y lo que hay que confirmar. Eliges el guion y lanzas la campaña." },
-    { icono: PhoneCall, titulo: `${MARCA.asistente} llama a todos`, texto: "Al mismo tiempo, saludando a cada quien por su nombre y conversando como alguien de tu equipo." },
+    { icono: PhoneCall, titulo: `${MARCA.asistente} llama a todos`, texto: "Hasta 20 a la vez, saludando a cada quien por su nombre y conversando como alguien de tu equipo." },
     { icono: BarChart3, titulo: "Ves el resultado al momento", texto: "Al colgar queda registrado: confirmado, no confirmado o a quién hay que darle seguimiento." },
   ];
   return (
@@ -669,7 +669,7 @@ function ComoFunciona() {
 
 function Ventajas() {
   const ventajas = [
-    { icono: Zap, titulo: "Cientos de llamadas a la vez", texto: "Lo que a tu equipo le toma días, en una tarde. Sin crecer la plantilla." },
+    { icono: Zap, titulo: "Hasta 20 llamadas a la vez", texto: "Mientras tu equipo hace una llamada, Kai hace veinte. Sin crecer la plantilla." },
     { icono: RefreshCw, titulo: "Reintenta solo", texto: "Si no contestan, vuelve a llamar a otra hora y a otro teléfono del contacto." },
     { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, queda marcado para tu equipo." },
     { icono: Mic, titulo: "Grabado y transcrito", texto: "Cada llamada se graba y se transcribe para que veas qué se dijo." },

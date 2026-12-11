@@ -374,7 +374,7 @@ const PREGUNTAS: [string, string][] = [
   ],
   [
     "¿Cuántas llamadas puede hacer?",
-    "Cientos al mismo tiempo. Subes tu lista de contactos y lanza la campaña; las llamadas se hacen en paralelo.",
+    "Hasta 20 al mismo tiempo. Subes tu lista de contactos, lanzas la campaña y Kai va llamando a todos, de 20 en 20.",
   ],
 ];
 

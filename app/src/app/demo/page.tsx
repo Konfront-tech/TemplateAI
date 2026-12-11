@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { MARCA } from "@/config/marca";
 import { LogoKonfirma, OrbeKai } from "@/components/marca";
-import { Aparece, CasosDeUso, LlamadaFinal, Navegacion, PalabraRotativa, Preguntas } from "./secciones";
+import { Aparece, CasosDeUso, EntradaYSalida, LlamadaFinal, Navegacion, PalabraRotativa, Preguntas } from "./secciones";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -69,6 +69,7 @@ export default function DemoPage() {
       <ConoceAKai seguimiento={seguimiento} />
       <ComoFunciona />
       <CasosDeUso />
+      <EntradaYSalida />
       <Ventajas />
       <Preguntas />
       <LlamadaFinal />
@@ -671,7 +672,7 @@ function Ventajas() {
   const ventajas = [
     { icono: Zap, titulo: "Hasta 20 llamadas a la vez", texto: "Mientras tu equipo hace una llamada, Kai hace veinte. Sin crecer la plantilla." },
     { icono: RefreshCw, titulo: "Reintentos a tu medida", texto: "Si no contestan, vuelve a llamar solo. Tú decides cuántas veces, cada cuánto y en qué horario." },
-    { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, queda marcado para tu equipo." },
+    { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, la transfiere a tu equipo o la deja en tu CRM para seguimiento." },
     { icono: Mic, titulo: "Grabado y transcrito", texto: "Cada llamada se graba y se transcribe para que veas qué se dijo." },
     { icono: BarChart3, titulo: "Métricas y reportes", texto: "Resultados por campaña al momento y reportes listos para descargar." },
     { icono: Sparkles, titulo: "Hecho a tu medida", texto: "Tu guion, tus datos y tu forma de hablar. Konfront lo implementa contigo." },

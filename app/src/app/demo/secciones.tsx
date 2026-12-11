@@ -14,8 +14,11 @@ import {
   GraduationCap,
   Menu,
   PhoneCall,
+  PhoneIncoming,
+  PhoneOutgoing,
   Target,
   Truck,
+  Zap,
   Wallet,
   X,
 } from "lucide-react";
@@ -66,6 +69,7 @@ export function Aparece({
 const ENLACES = [
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#casos", texto: "Casos de uso" },
+  { href: "#entrantes-y-salientes", texto: "Entrantes y salientes" },
   { href: "#preguntas", texto: "Preguntas" },
 ];
 
@@ -349,6 +353,112 @@ export function CasosDeUso() {
   );
 }
 
+// --- salientes y entrantes, y qué detona la llamada ---------------------------------
+
+const MODOS = {
+  saliente: {
+    icono: PhoneOutgoing,
+    nombre: "Llamadas salientes",
+    corto: "Kai llama",
+    texto: `${MARCA.asistente} llama a tus clientes en el momento justo: confirma, recuerda y da seguimiento sin que nadie de tu equipo marque.`,
+    titulo: "Qué puede detonar la llamada",
+    puntos: [
+      "Se agenda una cita (te llama un día antes)",
+      "Un pedido sale a ruta",
+      "Un pago está por vencer",
+      "Un prospecto llena un formulario",
+      "Un cliente abandona su carrito",
+      "Subes una lista de contactos",
+    ],
+    pie: "Se conecta con tu sistema o CRM: cuando pasa el evento, Kai llama. Tú defines el horario y los reintentos.",
+  },
+  entrante: {
+    icono: PhoneIncoming,
+    nombre: "Llamadas entrantes",
+    corto: "Kai contesta",
+    texto: `${MARCA.asistente} contesta las llamadas que entran a tu número, a cualquier hora y sin tiempos de espera.`,
+    titulo: "Qué resuelve cuando te llaman",
+    puntos: [
+      "Responde dudas frecuentes",
+      "Agenda, confirma o cambia citas",
+      "Da el estado de un pedido",
+      "Toma los datos de un prospecto",
+      "Transfiere a tu equipo cuando hace falta",
+      "Registra todo en tu CRM",
+    ],
+    pie: "Cada llamada queda grabada, transcrita y con su resultado, igual que las salientes.",
+  },
+} as const;
+
+export function EntradaYSalida() {
+  const [modo, setModo] = useState<keyof typeof MODOS>("saliente");
+  const m = MODOS[modo];
+  return (
+    <section id="entrantes-y-salientes" className="scroll-mt-20 bg-gradient-to-b from-[#F0F7FF] to-[#FEFEFE]">
+      <div className="mx-auto max-w-6xl px-6 py-20">
+        <Aparece>
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Entrantes y salientes</p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
+            {MARCA.asistente} llama y también contesta
+          </h2>
+        </Aparece>
+
+        <div className="mt-10 inline-flex rounded-full border border-[#D2D6DB] bg-white p-1 shadow-sm" role="tablist">
+          {(Object.keys(MODOS) as (keyof typeof MODOS)[]).map((k) => {
+            const x = MODOS[k];
+            const activo = k === modo;
+            return (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={activo}
+                onClick={() => setModo(k)}
+                className={
+                  "flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition " +
+                  (activo ? "bg-[#013DCE] text-white shadow" : "text-[#4D5761] hover:text-[#013DCE]")
+                }
+              >
+                <x.icono className="size-4" />
+                {x.nombre}
+              </button>
+            );
+          })}
+        </div>
+
+        <div key={modo} className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div className="burbuja-entra">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#8FE9D4]/30 px-3 py-1 text-sm font-semibold text-[#0B4D4D]">
+              <m.icono className="size-4" />
+              {m.corto}
+            </span>
+            <p className="mt-4 text-xl font-semibold leading-snug text-[#081D5D]">{m.texto}</p>
+            <p className="mt-4 text-[15px] leading-relaxed">{m.pie}</p>
+          </div>
+          <div className="rounded-3xl border border-[#D2D6DB]/70 bg-white p-6 shadow-sm sm:p-7">
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#9DA4AE]">
+              <Zap className="size-4 text-[#1D72F1]" />
+              {m.titulo}
+            </p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {m.puntos.map((t, i) => (
+                <li
+                  key={t}
+                  className="burbuja-entra flex items-start gap-3 rounded-2xl bg-[#F9FAFB] px-4 py-3 text-[15px] text-[#1F2A37]"
+                  style={{ animationDelay: `${0.1 + i * 0.08}s` }}
+                >
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#1D72F1]" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // --- preguntas frecuentes ----------------------------------------------------------
 
 const PREGUNTAS: [string, string][] = [
@@ -366,11 +476,19 @@ const PREGUNTAS: [string, string][] = [
   ],
   [
     "¿Y si la persona quiere hablar con alguien?",
-    `${MARCA.asistente} se lo pasa a tu equipo: la llamada queda marcada para que una persona le dé seguimiento.`,
+    `Tú eliges cómo: ${MARCA.asistente} puede transferir la llamada en ese momento a alguien de tu equipo (al número que definas), o registrar el caso directo en tu CRM para que una persona le dé seguimiento.`,
+  ],
+  [
+    "¿Solo hace llamadas o también contesta?",
+    `Las dos. En llamadas salientes, ${MARCA.asistente} llama a tus clientes (confirmar, recordar, dar seguimiento). En llamadas entrantes, contesta en tu número: atiende, resuelve dudas frecuentes, toma datos y transfiere a tu equipo si hace falta.`,
+  ],
+  [
+    "¿Qué hace que Kai llame?",
+    "Un evento de tu operación: una cita agendada, un pedido que sale a ruta, un pago por vencer, un prospecto que llena un formulario, un carrito abandonado o una lista que subes. Se conecta con tu sistema o CRM para llamar en el momento justo.",
   ],
   [
     "¿Dónde veo los resultados?",
-    "En un panel con el resultado de cada llamada, métricas por campaña y reportes descargables. Cada llamada se graba y se transcribe para que veas qué pasó.",
+    "En un panel con el resultado de cada llamada, métricas por campaña y reportes descargables, o directo en tu CRM. Cada llamada se graba y se transcribe para que veas qué pasó.",
   ],
   [
     "¿Cuántas llamadas puede hacer?",

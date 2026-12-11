@@ -9,8 +9,13 @@
 // (Inter Tight, azules #013DCE / #1D72F1 / #081D5D). Los nombres salen de
 // config/marca.ts. El captcha (Cloudflare Turnstile) aparece solo si está
 // NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+//
+// Al enviar, la página baja sola a la sección de Kai y el diálogo de ejemplo se
+// cambia por la llamada real, en vivo (LlamadaEnVivo, que consulta
+// app/api/demo/estado).
 
 import { useEffect, useRef, useState } from "react";
+import type { FaseDemo, LineaDemo } from "@/app/api/demo/estado/route";
 import {
   BarChart3,
   CalendarCheck,
@@ -39,11 +44,26 @@ declare global {
 
 type Estado = { tipo: "listo" } | { tipo: "enviando" } | { tipo: "enviado"; nombre: string } | { tipo: "error"; mensaje: string };
 
+// La demo que pidió este navegador: con el id se sigue la llamada en vivo.
+type Seguimiento = { id: string; nombre: string };
+
 export default function DemoPage() {
+  const [seguimiento, setSeguimiento] = useState<Seguimiento | null>(null);
+
+  // Al pedir la demo, la página baja sola a donde se ve la llamada.
+  useEffect(() => {
+    if (!seguimiento) return;
+    const t = window.setTimeout(
+      () => document.getElementById("en-vivo")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      350,
+    );
+    return () => window.clearTimeout(t);
+  }, [seguimiento]);
+
   return (
     <main className="min-h-screen bg-[#FCFCFD] text-[#4D5761]">
-      <Hero />
-      <ConoceAKai />
+      <Hero onEnviado={setSeguimiento} />
+      <ConoceAKai seguimiento={seguimiento} />
       <ComoFunciona />
       <Usos />
       <Pie />
@@ -53,7 +73,7 @@ export default function DemoPage() {
 
 // --- portada con el formulario --------------------------------------------
 
-function Hero() {
+function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#081D5D] via-[#013DCE] to-[#1D72F1] text-white">
       <div aria-hidden className="pointer-events-none absolute -right-32 -top-40 size-[560px] rounded-full bg-[#19C7E6]/25 blur-3xl" />
@@ -91,13 +111,13 @@ function Hero() {
             ))}
           </ul>
         </div>
-        <Formulario />
+        <Formulario onEnviado={onEnviado} />
       </div>
     </section>
   );
 }
 
-function Formulario() {
+function Formulario({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
   const [nombre, setNombre] = useState("");
   const [empresa, setEmpresa] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -140,9 +160,11 @@ function Formulario() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nombre, empresa, telefono: digitos, acepta, captcha }),
       });
-      const d = (await r.json().catch(() => ({}))) as { error?: string };
+      const d = (await r.json().catch(() => ({}))) as { error?: string; seguimiento?: string };
       if (!r.ok) throw new Error(d.error ?? "No pudimos programar la llamada.");
-      setEstado({ tipo: "enviado", nombre: nombre.trim().split(" ")[0] });
+      const primerNombre = nombre.trim().split(" ")[0];
+      setEstado({ tipo: "enviado", nombre: primerNombre });
+      if (d.seguimiento) onEnviado({ id: d.seguimiento, nombre: primerNombre });
     } catch (err) {
       setEstado({ tipo: "error", mensaje: err instanceof Error ? err.message : String(err) });
       if (idCaptcha.current) window.turnstile?.reset(idCaptcha.current);
@@ -163,6 +185,12 @@ function Formulario() {
         <p className="mt-6 text-sm text-[#6C727E]">
           Si no contestas, lo intentará de nuevo en unos minutos.
         </p>
+        <a
+          href="#en-vivo"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#013DCE] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D72F1]"
+        >
+          Ver la llamada en vivo
+        </a>
       </div>
     );
   }
@@ -238,7 +266,8 @@ function Formulario() {
 
 // --- Kai ---------------------------------------------------------------------
 
-function ConoceAKai() {
+function ConoceAKai({ seguimiento }: { seguimiento: Seguimiento | null }) {
+  const [fase, setFase] = useState<FaseDemo | null>(null);
   const dialogo: { quien: "kai" | "cliente"; texto: string }[] = [
     { quien: "kai", texto: "Hola, ¿hablo con Laura Méndez?" },
     { quien: "cliente", texto: "Sí, ella habla." },
@@ -247,10 +276,10 @@ function ConoceAKai() {
     { quien: "kai", texto: "Claro. Le paso el cambio al equipo para que se lo confirmen. ¡Gracias!" },
   ];
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20">
+    <section id="en-vivo" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-20">
       <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <OrbeKai className="size-36" />
+          <OrbeKai className="size-36" hablando={!seguimiento || fase === "en_llamada"} />
           <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-[#9747FF]">Conoce a {MARCA.asistente}</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#081D5D]">
             Suena como alguien de tu equipo
@@ -260,6 +289,9 @@ function ConoceAKai() {
             cuándo pasarle el caso a una persona. Tú decides qué dice y qué confirma.
           </p>
         </div>
+        {seguimiento ? (
+          <LlamadaEnVivo seguimiento={seguimiento} onFase={setFase} />
+        ) : (
         <div className="rounded-3xl border border-[#D2D6DB]/70 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-center justify-between border-b border-[#D2D6DB]/60 pb-4">
             <span className="flex items-center gap-2 text-sm font-semibold text-[#081D5D]">
@@ -292,8 +324,175 @@ function ConoceAKai() {
             <span className="rounded-full bg-[#FFD045]/25 px-3 py-1 font-medium text-[#8A5A00]">Pidió otra fecha · viernes</span>
           </div>
         </div>
+        )}
       </div>
     </section>
+  );
+}
+
+// --- la llamada real, en vivo ------------------------------------------------
+
+const CADA_MS = 1500;
+const TOPE_MS = 15 * 60_000; // después de esto deja de preguntar
+
+type EstadoLlamada = {
+  fase: FaseDemo;
+  lineas: LineaDemo[];
+  resultado: string | null;
+  proximoIntento: string | null;
+};
+
+const RESULTADOS: Record<string, { texto: string; clase: string }> = {
+  confirmada: { texto: "Quiere que lo contactemos", clase: "bg-[#19C7E6]/15 text-[#0B6E80]" },
+  no_confirmada: { texto: "No le interesa por ahora", clase: "bg-[#D2D6DB]/50 text-[#4D5761]" },
+  requiere_humano: { texto: "Pidió hablar con una persona", clase: "bg-[#9747FF]/15 text-[#6B2BC2]" },
+  sin_definir: { texto: "Sin resultado claro", clase: "bg-[#FFD045]/25 text-[#8A5A00]" },
+};
+
+function LlamadaEnVivo({ seguimiento, onFase }: { seguimiento: Seguimiento; onFase: (f: FaseDemo) => void }) {
+  const [llamada, setLlamada] = useState<EstadoLlamada>({ fase: "marcando", lineas: [], resultado: null, proximoIntento: null });
+  const caja = useRef<HTMLDivElement>(null);
+
+  // Pregunta cada segundo y medio hasta que la llamada termina.
+  useEffect(() => {
+    let vivo = true;
+    let t: number | undefined;
+    const inicio = Date.now();
+    const preguntar = async () => {
+      try {
+        const r = await fetch(`/api/demo/estado?id=${encodeURIComponent(seguimiento.id)}`, { cache: "no-store" });
+        if (r.ok && vivo) {
+          const d = (await r.json()) as EstadoLlamada;
+          setLlamada(d);
+          onFase(d.fase);
+          if (d.fase === "terminada" || d.fase === "sin_respuesta") return;
+        }
+      } catch {
+        // se reintenta en el siguiente turno
+      }
+      if (vivo && Date.now() - inicio < TOPE_MS) t = window.setTimeout(preguntar, CADA_MS);
+    };
+    void preguntar();
+    return () => {
+      vivo = false;
+      window.clearTimeout(t);
+    };
+  }, [seguimiento.id, onFase]);
+
+  // La conversación baja sola conforme llegan los turnos.
+  useEffect(() => {
+    const el = caja.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [llamada.lineas]);
+
+  const { fase, lineas } = llamada;
+  const encabezado: Record<FaseDemo, string> = {
+    marcando: "Marcando a tu celular…",
+    en_llamada: "Llamada en curso",
+    reintento: "No contestaste",
+    terminada: "Llamada terminada",
+    sin_respuesta: "No pudimos comunicarnos",
+  };
+  const activa = fase === "marcando" || fase === "en_llamada";
+  const hora = llamada.proximoIntento
+    ? new Date(llamada.proximoIntento).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })
+    : null;
+  const resultado = llamada.resultado ? RESULTADOS[llamada.resultado] : null;
+
+  return (
+    <div className="burbuja-entra rounded-3xl border border-[#013DCE]/25 bg-white p-6 shadow-xl shadow-[#013DCE]/10 sm:p-8">
+      <div className="flex items-center justify-between border-b border-[#D2D6DB]/60 pb-4">
+        <span className="flex items-center gap-2 text-sm font-semibold text-[#081D5D]">
+          <span className="relative flex size-2.5">
+            {activa && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#19C7E6] opacity-75" />}
+            <span className={"relative inline-flex size-2.5 rounded-full " + (activa ? "bg-[#19C7E6]" : "bg-[#9DA4AE]")} />
+          </span>
+          {encabezado[fase]}
+        </span>
+        <span
+          className={
+            "rounded-full px-2.5 py-0.5 text-xs font-semibold " +
+            (fase === "en_llamada" ? "bg-[#FF8511]/15 text-[#B45309]" : "bg-[#F0F7FF] text-[#1D72F1]")
+          }
+        >
+          {fase === "en_llamada" ? "● En vivo" : "Tu llamada"}
+        </span>
+      </div>
+
+      <div ref={caja} className="mt-5 max-h-[420px] min-h-[220px] space-y-3 overflow-y-auto pr-1">
+        {lineas.length === 0 && fase === "marcando" && (
+          <p className="burbuja-entra py-10 text-center text-[15px] text-[#6C727E]">
+            Contesta cuando suene, {seguimiento.nombre}: aquí vas a ver la conversación mientras hablas con {MARCA.asistente}.
+          </p>
+        )}
+        {fase === "reintento" && lineas.length === 0 && (
+          <p className="burbuja-entra py-10 text-center text-[15px] text-[#6C727E]">
+            {MARCA.asistente} lo vuelve a intentar{hora ? ` a las ${hora}` : " en unos minutos"}. Ten tu teléfono a la mano.
+          </p>
+        )}
+        {fase === "sin_respuesta" && (
+          <p className="burbuja-entra py-10 text-center text-[15px] text-[#6C727E]">
+            No logramos comunicarnos contigo. Si quieres, alguien de {MARCA.empresa} te busca después.
+          </p>
+        )}
+        {lineas.map((l, i) => (
+          <div key={i} className={"burbuja-entra " + (l.quien === "kai" ? "flex" : "flex justify-end")}>
+            <p
+              className={
+                "max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-snug " +
+                (l.quien === "kai"
+                  ? "rounded-tl-md bg-gradient-to-br from-[#013DCE] to-[#1D72F1] text-white"
+                  : "rounded-tr-md bg-[#F0F7FF] text-[#1F2A37]")
+              }
+            >
+              {i === lineas.length - 1 && fase === "en_llamada" ? <TextoQueAparece texto={l.texto} /> : l.texto}
+            </p>
+          </div>
+        ))}
+        {fase === "en_llamada" && (
+          <div className={lineas.at(-1)?.quien === "kai" ? "flex justify-end" : "flex"}>
+            <Escribiendo kai={lineas.at(-1)?.quien !== "kai"} />
+          </div>
+        )}
+      </div>
+
+      {fase === "terminada" && (
+        <div className="burbuja-entra mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F9FAFB] px-4 py-3 text-sm">
+          <span className="text-[#6C727E]">Así queda en el panel de tu equipo</span>
+          {resultado && <span className={"rounded-full px-3 py-1 font-medium " + resultado.clase}>{resultado.texto}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// El turno más reciente aparece palabra por palabra.
+function TextoQueAparece({ texto }: { texto: string }) {
+  const palabras = texto.split(" ");
+  const [vistas, setVistas] = useState(0);
+  const [quieto] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (quieto || vistas >= palabras.length) return;
+    const t = window.setTimeout(() => setVistas((v) => v + 1), 70);
+    return () => window.clearTimeout(t);
+  }, [quieto, vistas, palabras.length]);
+  return <>{quieto ? texto : palabras.slice(0, Math.max(vistas, 1)).join(" ")}</>;
+}
+
+// Tres puntos mientras alguien habla.
+function Escribiendo({ kai }: { kai: boolean }) {
+  return (
+    <span
+      className={
+        "inline-flex items-center gap-1 rounded-2xl px-4 py-3 " +
+        (kai ? "rounded-tl-md bg-[#013DCE]/10" : "rounded-tr-md bg-[#F0F7FF]")
+      }
+      aria-label="Hablando"
+    >
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="punto-escribe size-1.5 rounded-full bg-[#1D72F1]" style={{ animationDelay: `${i * 0.18}s` }} />
+      ))}
+    </span>
   );
 }
 

@@ -28,6 +28,20 @@ pasa después a la plantilla como módulo.
 | `lib/flujos/index.ts` | El flujo `demo` clasifica con el análisis post-llamada (`clasificarPorAnalisis`) |
 | `retell/agente-demo.json` | El agente de Retell listo para importar |
 
+## La llamada en vivo
+
+Al enviar el formulario, la página baja sola a la sección de Kai y el
+diálogo de ejemplo se cambia por la llamada real: "Marcando a tu celular…",
+luego cada turno de la conversación conforme se habla (la frase más nueva
+aparece palabra por palabra) y, al colgar, el resultado como queda en el
+panel.
+
+Cómo llega: Retell manda el aviso `transcript_updated` en cada turno → la
+función `retell-webhook` guarda la transcripción en `retell_calls` → la
+landing pregunta cada 1.5 s a `/api/demo/estado?id=<campaña>`. El id es el
+que `POST /api/demo` le devolvió a ese navegador; esa ruta solo entrega esa
+llamada (campañas de tipo demo de la última hora) y nada más de la base.
+
 ## Protecciones del formulario
 
 Es la única ruta pública que hace llamadas, así que:
@@ -48,6 +62,7 @@ Es la única ruta pública que hace llamadas, así que:
 2. Revisa en el agente:
    - **Voz:** viene la misma de JIVI (`retell-Alejandro`, velocidad 0.94). Cámbiala si quieres otra para Kai.
    - **Webhook URL:** `https://<proyecto-demo>.supabase.co/functions/v1/retell-webhook` (la del Supabase del paso 2).
+   - **Eventos del webhook:** `call_started`, `call_ended`, `call_analyzed` **y `transcript_updated`** (ya vienen en el JSON, en `webhook_events`). Sin `transcript_updated` la landing no muestra la conversación en vivo: solo verá "Marcando…" y al final el resultado.
    - **Post-call analysis:** deben estar los campos `resultado`, `motivo`, `reintentar`, `numero_equivocado`, `numero_equivocado_frase`, `requiere_humano`, `requiere_humano_motivo` y `horario_preferido`. La app clasifica con ellos.
 3. **Publica** el agente y copia su ID → `RETELL_AGENT_ID_DEMO`.
 4. El número: asígnalo al agente para llamadas salientes y copia su número en formato `+52…` → `RETELL_FROM_NUMBER`.

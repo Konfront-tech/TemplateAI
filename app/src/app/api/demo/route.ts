@@ -106,7 +106,7 @@ export async function POST(req: Request) {
     } else {
       await crearPacientesMaestro([{ crmId, nombre, telefonoPrincipal: telefono, datos: { empresa } }]);
     }
-    await crearCampana({
+    const campana = await crearCampana({
       nombre: `Demo · ${empresa} · ${nombre}`,
       tipo: "demo",
       descripcion: "Pedida desde la landing.",
@@ -121,7 +121,8 @@ export async function POST(req: Request) {
     porIp.set(ip, [...recientes, ahora]);
     // Que el motor marque ya, sin esperar al siguiente pulso.
     void tick().catch((e) => console.error("[demo] al lanzar:", e));
-    return Response.json({ ok: true });
+    // Con este id la landing sigue la llamada en vivo (api/demo/estado).
+    return Response.json({ ok: true, seguimiento: campana.id });
   } catch (e) {
     console.error("[demo]", e instanceof Error ? e.message : e);
     return error("No pudimos programar la llamada. Intenta de nuevo.", 500);

@@ -138,6 +138,19 @@ Deno.serve(async (req: Request) => {
       return new Response("internal error", { status: 500 });
     }
     console.log(`[${event}] guardado call_id=${call.call_id}`);
+  } else if (event === "transcript_updated") {
+    // Llega en cada turno mientras se habla (la landing de la demo muestra la
+    // conversación en vivo). Solo se escribe la transcripción: el estado y el
+    // análisis los traen los otros avisos.
+    if (typeof call.transcript === "string" && call.transcript) {
+      const { error } = await supabase
+        .from("retell_calls")
+        .upsert({ call_id: call.call_id, transcript: call.transcript }, { onConflict: "call_id" });
+      if (error) {
+        console.error("Error guardando la transcripción:", error.message);
+        return new Response("internal error", { status: 500 });
+      }
+    }
   } else {
     console.log("Evento no manejado:", event);
   }

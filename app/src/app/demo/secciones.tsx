@@ -186,11 +186,11 @@ const CASOS: Caso[] = [
     dialogo: [
       { quien: "kai", texto: "Hola, ¿hablo con Laura? Le llamo para confirmar su cita de mañana a las 10." },
       { quien: "cliente", texto: "Uy, mañana no puedo. ¿Tienen el viernes?" },
-      { quien: "kai", texto: "Claro. Le paso el cambio al equipo para el viernes por la mañana." },
+      { quien: "kai", texto: "Claro, le pido al equipo que la cambie al viernes en la mañana." },
     ],
     datos: [
       ["Asistirá", "No, pidió cambio"],
-      ["Nueva fecha", "Viernes, mañana"],
+      ["Nueva fecha", "Viernes en la mañana"],
     ],
   },
   {
@@ -360,22 +360,22 @@ const MODOS = {
     nombre: "Llamadas salientes",
     corto: "Kai llama",
     texto: `${MARCA.asistente} llama a tus clientes en el momento justo: confirma, recuerda y da seguimiento sin que nadie de tu equipo marque.`,
-    titulo: "Qué puede detonar la llamada",
+    titulo: `Cuándo llama ${MARCA.asistente}`,
     puntos: [
-      "Se agenda una cita (te llama un día antes)",
+      "Se agenda una cita (llama un día antes)",
       "Un pedido sale a ruta",
       "Un pago está por vencer",
       "Un prospecto llena un formulario",
       "Un cliente abandona su carrito",
       "Subes una lista de contactos",
     ],
-    pie: "Se conecta con tu sistema o CRM: cuando pasa el evento, Kai llama. Tú defines el horario y los reintentos.",
+    pie: "Se conecta con tu sistema o CRM, así que llama en cuanto pasa algo. Tú defines el horario y los reintentos.",
   },
   entrante: {
     icono: PhoneIncoming,
     nombre: "Llamadas entrantes",
     corto: "Kai contesta",
-    texto: `${MARCA.asistente} contesta las llamadas que entran a tu número, a cualquier hora y sin tiempos de espera.`,
+    texto: `${MARCA.asistente} contesta en tu número a cualquier hora, sin que nadie se quede esperando en la línea.`,
     titulo: "Qué resuelve cuando te llaman",
     puntos: [
       "Responde dudas frecuentes",
@@ -385,7 +385,7 @@ const MODOS = {
       "Transfiere a tu equipo cuando hace falta",
       "Registra todo en tu CRM",
     ],
-    pie: "Cada llamada queda grabada, transcrita y con su resultado, igual que las salientes.",
+    pie: "Igual que en las salientes, puedes escuchar o leer cada llamada y ver su resultado.",
   },
 } as const;
 
@@ -463,31 +463,31 @@ export function EntradaYSalida() {
 const PREGUNTAS: [string, string][] = [
   [
     "¿Suena como un robot?",
-    `No. ${MARCA.asistente} habla en español natural, entiende respuestas libres ("mejor el viernes", "ahorita no puedo") y no obliga a marcar opciones. Pruébalo con tu teléfono arriba.`,
+    `No. ${MARCA.asistente} habla en español natural, entiende respuestas libres ("mejor el viernes", "ahorita no puedo") y no te pide marcar opciones. Pruébalo: deja tu número arriba y te llama.`,
   ],
   [
     "¿Se adapta a mi empresa?",
-    "Sí. Se configura para cada empresa: su guion, los datos que hay que confirmar y su forma de hablar. Konfront lo implementa y lo adapta a tu operación.",
+    "Sí. Konfront lo configura contigo: el guion, los datos que hay que confirmar y la forma de hablar de tu empresa.",
   ],
   [
     "¿Qué pasa si no contestan?",
-    "Vuelve a llamar solo, y los reintentos los defines tú: cuántas veces, cada cuánto tiempo (por ejemplo, 3 intentos cada 2 horas) y en qué horario. Si el contacto tiene otro teléfono, también lo intenta ahí. Tú no tienes que estar pendiente.",
+    "Vuelve a intentarlo solo, como tú lo definas: cuántas veces, cada cuánto (por ejemplo, 3 intentos cada 2 horas) y en qué horario. Si el contacto tiene otro teléfono, también prueba ahí, sin que tengas que estar al pendiente.",
   ],
   [
     "¿Y si la persona quiere hablar con alguien?",
-    `Tú eliges cómo: ${MARCA.asistente} puede transferir la llamada en ese momento a alguien de tu equipo (al número que definas), o registrar el caso directo en tu CRM para que una persona le dé seguimiento.`,
+    `Tú decides qué pasa: ${MARCA.asistente} le pasa la llamada en ese momento a alguien de tu equipo, al número que tú elijas, o deja el caso en tu CRM para que alguien le dé seguimiento.`,
   ],
   [
     "¿Solo hace llamadas o también contesta?",
-    `Las dos. En llamadas salientes, ${MARCA.asistente} llama a tus clientes (confirmar, recordar, dar seguimiento). En llamadas entrantes, contesta en tu número: atiende, resuelve dudas frecuentes, toma datos y transfiere a tu equipo si hace falta.`,
+    `Las dos. En las salientes, ${MARCA.asistente} llama a tus clientes para confirmar, recordar o dar seguimiento. En las entrantes, contesta en tu número: resuelve dudas frecuentes, toma datos y, si hace falta, pasa la llamada a tu equipo.`,
   ],
   [
-    "¿Qué hace que Kai llame?",
-    "Un evento de tu operación: una cita agendada, un pedido que sale a ruta, un pago por vencer, un prospecto que llena un formulario, un carrito abandonado o una lista que subes. Se conecta con tu sistema o CRM para llamar en el momento justo.",
+    `¿Cuándo llama ${MARCA.asistente}?`,
+    "Cuando pasa algo en tu operación: se agenda una cita, un pedido sale a ruta, un pago está por vencer, un prospecto llena un formulario, un cliente abandona su carrito o subes una lista. Se conecta con tu sistema o CRM para llamar en el momento justo.",
   ],
   [
     "¿Dónde veo los resultados?",
-    "En un panel con el resultado de cada llamada, métricas por campaña y reportes descargables, o directo en tu CRM. Cada llamada se graba y se transcribe para que veas qué pasó.",
+    "En un panel con el resultado de cada llamada, cómo va cada campaña y reportes para descargar. También pueden llegar directo a tu CRM. Y si quieres saber exactamente qué se dijo, escuchas la grabación o lees la conversación.",
   ],
   [
     "¿Cuántas llamadas puede hacer?",
@@ -543,7 +543,7 @@ export function LlamadaFinal() {
           <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-[#9747FF]/25 blur-3xl" />
           <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl">Escúchalo tú mismo</h2>
           <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/85">
-            Deja tus datos y {MARCA.asistente} te llama en menos de un minuto. Así de fácil se siente para tus clientes.
+            Deja tus datos y {MARCA.asistente} te llama en menos de un minuto. Así lo van a vivir tus clientes.
           </p>
           <a
             href="#probar"

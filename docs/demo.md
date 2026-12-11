@@ -22,7 +22,7 @@ pasa después a la plantilla como módulo.
 | Archivo | Qué es |
 | --- | --- |
 | `app/src/app/demo/` | La landing (identidad Konfront: Inter Tight, azules de marca). `page.tsx`: portada con formulario y la llamada en vivo; `secciones.tsx`: barra de arriba, "Así funciona" con las llamadas salientes y entrantes (qué eventos detonan la llamada y qué resuelve cuando contesta), casos de uso, preguntas frecuentes (incluye que el caso puede pasar al número del equipo o quedar en el CRM) e invitación final |
-| `app/src/components/marca.tsx`, `app/src/app/icon.svg` | El logo de Konfirma (la "o" es un globo con palomita y ondas de voz; tinta `#0B4D4D` y menta `#8FE9D4`) y el favicon |
+| `app/src/components/marca.tsx`, `app/src/app/icon.svg` | El logo de Konfirma (la "o" es un globo con palomita y ondas de voz; tinta `#0B4D4D` y menta `#8FE9D4`) y el favicon. También el imagotipo de Konfront (sacado del PDF del logo primario, en azul `#2157A7` o blanco, nunca otro color) y la firma "Una solución de KONFRONT", que va en la portada y en el pie en lugar de "by Konfront" |
 | `app/src/app/api/demo/route.ts` | Recibe el formulario, valida, limita y crea la campaña de una persona |
 | `config/flujo.ts` | Flujo `demo` (variable `RETELL_AGENT_ID_DEMO`), motivo "No le interesa" y un solo reintento a los 5 minutos |
 | `config/variables-retell.ts` | Variable `{{empresa}}` |

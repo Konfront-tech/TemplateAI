@@ -29,7 +29,7 @@ import {
   Zap,
 } from "lucide-react";
 import { MARCA } from "@/config/marca";
-import { LogoKonfirma, OrbeKai } from "@/components/marca";
+import { FirmaKonfront, LogoKonfirma, OrbeKai } from "@/components/marca";
 import { Aparece, CasosDeUso, EntradaYSalida, LlamadaFinal, Navegacion, PalabraRotativa, Preguntas } from "./secciones";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
@@ -90,7 +90,7 @@ function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#8FE9D4] opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-[#8FE9D4]" />
             </span>
-            Agentes de voz con IA · by {MARCA.empresa}
+            Agentes de voz con IA
           </span>
           <h1 className="mt-6 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
             Confirma <PalabraRotativa />
@@ -105,7 +105,7 @@ function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
           </p>
           <ul className="mt-8 space-y-3 text-white/90">
             {[
-              "Te llama en menos de un minuto y te dice por tu nombre",
+              "Te llama en menos de un minuto y te saluda por tu nombre",
               "Habla como una persona, no como un menú de opciones",
               "Al colgar, el resultado ya está en el panel de tu equipo",
             ].map((t) => (
@@ -115,6 +115,7 @@ function Hero({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
               </li>
             ))}
           </ul>
+          <FirmaKonfront oscuro className="mt-10 border-t border-white/15 pt-6" />
         </div>
         <div id="probar" className="scroll-mt-24">
           <Formulario onEnviado={onEnviado} />
@@ -271,8 +272,8 @@ function Formulario({ onEnviado }: { onEnviado: (s: Seguimiento) => void }) {
             className="mt-0.5 size-4 shrink-0 accent-[#013DCE]"
           />
           <span>
-            Acepto recibir una llamada de demostración de {MARCA.asistente}, el asistente de voz de {MARCA.producto} ({MARCA.empresa}), y que
-            se grabe para mostrar el resultado, y que {MARCA.empresa} me contacte después sobre sus servicios. Ver el <a href="#privacidad" className="font-medium text-[#013DCE] underline">aviso de privacidad</a>.
+            Acepto recibir una llamada de demostración de {MARCA.asistente}, el asistente de voz de {MARCA.producto}, y que
+            se grabe para mostrarme el resultado. También acepto que {MARCA.empresa} me contacte después sobre sus servicios. Ver el <a href="#privacidad" className="font-medium text-[#013DCE] underline">aviso de privacidad</a>.
           </span>
         </label>
         {SITE_KEY && <div ref={cajaCaptcha} />}
@@ -303,7 +304,7 @@ function ConoceAKai({ seguimiento }: { seguimiento: Seguimiento | null }) {
     { quien: "cliente", texto: "Sí, ella habla." },
     { quien: "kai", texto: "Le llamo para confirmar su cita del jueves a las 10 de la mañana. ¿Sigue en pie?" },
     { quien: "cliente", texto: "Mejor el viernes, ¿se puede?" },
-    { quien: "kai", texto: "Claro. Le paso el cambio al equipo para que se lo confirmen. ¡Gracias!" },
+    { quien: "kai", texto: "Claro, le pido al equipo que la cambie y se la confirme. ¡Gracias!" },
   ];
   return (
     <section id="en-vivo" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-20">
@@ -629,11 +630,11 @@ function Escribiendo({ kai }: { kai: boolean }) {
 
 function Ventajas() {
   const ventajas = [
-    { icono: Zap, titulo: "Hasta 20 llamadas a la vez", texto: "Mientras tu equipo hace una llamada, Kai hace veinte. Sin crecer la plantilla." },
-    { icono: RefreshCw, titulo: "Reintentos a tu medida", texto: "Si no contestan, vuelve a llamar solo. Tú decides cuántas veces, cada cuánto y en qué horario." },
-    { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, la transfiere a tu equipo o la deja en tu CRM para seguimiento." },
-    { icono: Mic, titulo: "Grabado y transcrito", texto: "Cada llamada se graba y se transcribe para que veas qué se dijo." },
-    { icono: BarChart3, titulo: "Métricas y reportes", texto: "Resultados por campaña al momento y reportes listos para descargar." },
+    { icono: Zap, titulo: "Hasta 20 llamadas a la vez", texto: "Mientras tu equipo hace una llamada, Kai hace veinte. Sin contratar a más gente." },
+    { icono: RefreshCw, titulo: "Reintentos a tu medida", texto: "Si no contestan, vuelve a intentarlo solo. Tú decides cuántas veces, cada cuánto y en qué horario." },
+    { icono: ShieldCheck, titulo: "Sabe cuándo pasar el caso", texto: "Si alguien pide hablar con una persona, Kai le pasa la llamada a tu equipo o deja el caso en tu CRM para que le den seguimiento." },
+    { icono: Mic, titulo: "Grabación y conversación por escrito", texto: "Puedes escuchar cualquier llamada o leerla completa, palabra por palabra." },
+    { icono: BarChart3, titulo: "Métricas y reportes", texto: "Ves cómo va cada campaña en tiempo real y descargas los reportes cuando los necesites." },
     { icono: Sparkles, titulo: "Hecho a tu medida", texto: "Tu guion, tus datos y tu forma de hablar. Konfront lo implementa contigo." },
   ];
   return (
@@ -641,7 +642,7 @@ function Ventajas() {
       <Aparece>
         <p className="text-sm font-semibold uppercase tracking-wider text-[#1D72F1]">Por qué {MARCA.producto}</p>
         <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[#081D5D] sm:text-4xl">
-          Todo lo que tu equipo haría por teléfono, sin la fila de pendientes
+          Lo que tu equipo haría por teléfono, sin que se le acumulen los pendientes
         </h2>
       </Aparece>
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -667,10 +668,12 @@ function Pie() {
   return (
     <footer className="bg-[#081D5D] text-white/75">
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <LogoKonfirma oscuro tamano="sm" />
-        <p className="mt-3 text-sm">
-          Un producto de {MARCA.empresa}. Your business moves fast. So does our technology.
-        </p>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <LogoKonfirma oscuro tamano="md" />
+          <span aria-hidden className="hidden h-12 w-px bg-white/20 sm:block" />
+          <FirmaKonfront oscuro />
+        </div>
+        <p className="mt-5 text-sm">Your business moves fast. So does our technology.</p>
         <div id="privacidad" className="mt-8 max-w-3xl border-t border-white/15 pt-6 text-xs leading-relaxed">
           <p className="font-semibold text-white">Aviso de privacidad simplificado</p>
           <p className="mt-2">

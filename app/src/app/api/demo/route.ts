@@ -31,6 +31,12 @@ const numero = (v: string | undefined, porOmision: number) => {
   return Number.isFinite(n) && n > 0 ? n : porOmision;
 };
 
+// "1" o "true", sin importar espacios, comillas o mayúsculas (así se pega en Railway).
+function demoActiva(): boolean {
+  const v = (process.env.DEMO_ACTIVA ?? "").trim().replace(/^["']|["']$/g, "").trim().toLowerCase();
+  return v === "1" || v === "true";
+}
+
 // Por IP, en memoria: basta con una sola instancia del servidor.
 const porIp = new Map<string, number[]>();
 
@@ -49,7 +55,12 @@ async function captchaValido(token: string, ip: string): Promise<boolean> {
 }
 
 export async function POST(req: Request) {
-  if (process.env.DEMO_ACTIVA !== "1") return error("La demo no está disponible por ahora.", 503);
+  if (!demoActiva()) {
+    // Sin el valor (que no es secreto, pero tampoco hace falta): solo si llegó y cuánto mide.
+    const v = process.env.DEMO_ACTIVA;
+    console.warn(`[demo] apagada: DEMO_ACTIVA ${v === undefined ? "no está definida" : `vale algo distinto de 1 (${v.length} caracteres)`}`);
+    return error("La demo no está disponible por ahora.", 503);
+  }
   if (!supabaseConfigurado()) return error("Supabase no está configurado en el servidor.", 501);
   if (!agenteDe("demo")) return error("Falta configurar el agente de la demo.", 501);
 
